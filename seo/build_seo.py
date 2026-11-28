@@ -30,6 +30,7 @@ import datetime
 import hashlib
 import html
 import json
+import math
 import os
 import re
 import sys
@@ -445,10 +446,26 @@ def slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 
+# Район пишет сам продавец (и может сменить его после одобрения), поэтому на
+# сайт идут только районы из справочника DISTRICTS: без своей страницы,
+# заголовка, строки в llms.txt и карте сайта для всего остального
+# (проверка безопасности 28.11, WEB-01/WEB-02). Регистр, пробелы и дефисы
+# не важны: «bang tao», «Bang-Tao» → «Bang Tao».
+_DISTRICT_KEYS = {re.sub(r"[\s-]+", "", d.lower()): d for d in DISTRICTS}
+
+
+def known_district(d) -> str:
+    """Район из справочника (как в DISTRICTS) или ""."""
+    if not isinstance(d, str):
+        return ""
+    return _DISTRICT_KEYS.get(re.sub(r"[\s-]+", "", d.lower()), "")
+
+
 def district_name(d: str, lang: str) -> str:
-    names = DISTRICTS.get(d)
-    if not names:
-        return d
+    d = known_district(d)
+    if not d:
+        return ""
+    names = DISTRICTS[d]
     return {"ru": names[0], "th": names[1], "zh": names[2]}.get(lang, d)
 
 
@@ -495,12 +512,35 @@ def ad_path(a: dict, lang: str) -> str:
 
 
 def price_of(a: dict):
+    """(цена, код валюты) или (None, "") — без цены, если валюта не код ISO
+    из трёх заглавных букв (её пишет клиент: «</script>…» не должно попасть
+    в разметку priceCurrency)."""
     p = a.get("shown_price") or a.get("price")
     cur = a.get("shown_currency") or a.get("currency") or "THB"
+    if not isinstance(cur, str) or not re.fullmatch(r"[A-Z]{3}", cur):
+        return None, ""
     try:
-        return float(p), cur
+        v = float(p)
     except (TypeError, ValueError):
         return None, cur
+    # «NaN» и «Infinity» база принимает в numeric: такое объявление — без
+    # цены, а не падение ночной сборки всего сайта.
+    return (v, cur) if math.isfinite(v) else (None, cur)
+
+
+def clean_ad(a: dict) -> dict:
+    """Поля jsonb пишет продавец: массив или строка вместо объекта
+    характеристик, число вместо строки перевода не должны ронять ночную
+    сборку всего сайта (проверка безопасности 28.11). Меняет запись на месте."""
+    if not isinstance(a.get("specifications"), dict):
+        a["specifications"] = {}
+    for f in ("translations_name", "translations_description"):
+        t = a.get(f)
+        if isinstance(t, dict):
+            a[f] = {k: v for k, v in t.items() if isinstance(v, str)}
+        elif t is not None:
+            a[f] = {}
+    return a
 
 
 def money(p: float, cur: str) -> str:
@@ -659,6 +699,16 @@ def esc(s) -> str:
     return html.escape(str(s or ""), quote=True)
 
 
+def ld_json(x) -> str:
+    """JSON для вставки внутрь <script> (разметка ld+json, подсказка языка).
+    Тексты объявления пишет продавец: «</script>», «<!--» или «&» в названии
+    не должны закрыть тег или сменить разбор страницы. Замены \\u003c,
+    \\u003e, \\u0026 (и разрывы строк U+2028/2029) — тот же самый JSON для
+    поисковиков и для JS (проверка безопасности 28.11, WEB-01)."""
+    return (json.dumps(x, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
+            .replace("&", "\\u0026").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
+
+
 def page(lang: str, path: str, title: str, desc: str, body: str, *, alternates=None,
          image: str = "", ld=None, html_lang: str = "", x_default: str = "") -> str:
     url = ORIGIN + path
@@ -668,7 +718,7 @@ def page(lang: str, path: str, title: str, desc: str, body: str, *, alternates=N
     xd = x_default or (alternates or {}).get(DEFAULT_LANG)
     if alternates and xd:
         alt += f'<link rel="alternate" hreflang="x-default" href="{ORIGIN}{xd}">\n'
-    lds = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n'
+    lds = "".join(f'<script type="application/ld+json">{ld_json(x)}</script>\n'
                   for x in (ld or []))
     img = f'<meta property="og:image" content="{esc(image)}">\n' if image else ""
     return f"""<!doctype html>
@@ -739,6 +789,8 @@ def crumbs_html(trail: list) -> str:
 def build(out: str, ads: list, now: datetime.datetime, local: dict = None) -> dict:
     files = {}
     local = local or {}
+    for a in ads:
+        clean_ad(a)
 
     def main_photo(a):
         """Главное фото: копия на avail.asia, если есть, иначе из базы."""
@@ -762,7 +814,9 @@ def build(out: str, ads: list, now: datetime.datetime, local: dict = None) -> di
         if city not in CITIES:
             continue
         a["_cat"] = cat_slug(a)
-        groups.setdefault((city, a["_cat"], a.get("district") or ""), []).append(a)
+        # Район вне справочника — без своей страницы (объявление остаётся в
+        # разделе и на странице города).
+        groups.setdefault((city, a["_cat"], known_district(a.get("district"))), []).append(a)
 
     urls = []
     # Фото каждой страницы — в карту сайта (расширение image): поисковики
@@ -896,7 +950,7 @@ def build(out: str, ads: list, now: datetime.datetime, local: dict = None) -> di
         alts = {l: ad_path(a, l) for l in langs}
         p, cur = price_of(a)
         photos = a.get("photo") or []
-        district = a.get("district") or ""
+        district = known_district(a.get("district"))
         open_url = f"/a/?id={a['id']}"
         for lang in langs:
             path = alts[lang]
@@ -946,7 +1000,7 @@ def build(out: str, ads: list, now: datetime.datetime, local: dict = None) -> di
             # Человеку с другим языком телефона — ссылка на его перевод
             # (не подмена текста: поисковик должен видеть ту же страницу).
             hint = (f'<p id="tl" class="m" hidden>🌐 <a id="tla" href="#"></a></p>'
-                    f'<script>(function(){{var A={json.dumps(alts)},N={json.dumps(LANG_NAMES, ensure_ascii=False)};'
+                    f'<script>(function(){{var A={ld_json(alts)},N={ld_json(LANG_NAMES)};'
                     f'var l=(navigator.language||"en").slice(0,2);if(l==="{lang}"||!A[l])return;'
                     f'var a=document.getElementById("tla");a.href=A[l];a.textContent=N[l];'
                     f'document.getElementById("tl").hidden=false;}})();</script>') if len(langs) > 1 else ""
