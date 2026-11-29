@@ -6,8 +6,10 @@ var path = location.pathname;
 var q = location.search ? "&" + location.search.slice(1) : "";
 var i = path.match(/^\/i\/([0-9A-Za-z-]{3,32})\/?$/);
 var p = path.match(/^\/p\/([A-Za-z0-9-]{3,32})\/?$/);
+var s = path.match(/^\/s\/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\/?$/);
 var m = path.match(/\/a\/([0-9a-fA-F-]{8,})/);
 var u = path.match(/^\/u\/([A-Za-z0-9._-]+)$/);
 location.replace(i ? "/i/?k=" + i[1] + q : p ? "/p/?k=" + p[1] + q
+  : s ? "/s/?id=" + s[1].toLowerCase() + q
   : m ? "/a/?id=" + m[1] : u ? "/u/?t=" + u[1] : "/");
 </script></head><body></body></html>

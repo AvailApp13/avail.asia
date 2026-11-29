@@ -20,7 +20,15 @@ AvailApp13/avail.asia) берёт живые объявления из базы 
   язык, на который переведено название), все версии связаны hreflang;
 - sitemap-seo.xml и ключ IndexNow (сигнал Bing и Яндексу);
 - llms.txt — справка об Avail для ИИ-помощников на 8 языках (живые
-  разделы, районы, цены и ссылки).
+  разделы, районы, цены и ссылки);
+- /s/<id продавца>/                 — страница продавца по ссылке «Поделиться»
+  (у каждого, у кого есть активные объявления, в любом городе): та же
+  страница, что /s/index.html (её собирает build_landing.py), но с превью
+  для WhatsApp/Telegram/LINE — «15 объявлений на Avail · Пхукет» и фото из
+  его объявлений. Без имени и аватара (решение владельца 29.11, вариант 3:
+  репозиторий сайта открытый, история в нём навсегда) — имя страница
+  показывает уже в браузере, из базы. Без индексации (noindex), не в карте
+  сайта и не в IndexNow.
 
 Всё, что собрано в прошлый раз и больше не нужно (объявление сняли),
 удаляется по списку .seo-manifest.json. Остальной сайт не трогается.
@@ -358,9 +366,14 @@ def llms_txt(groups: dict, now: datetime.datetime) -> str:
 
 # ---- Данные ---------------------------------------------------------------
 
-FIELDS = ("id,name,description,translations_name,translations_description,price,currency,"
+FIELDS = ("id,owner_id,name,description,translations_name,translations_description,price,currency,"
           "shown_price,shown_currency,photo,city,district,category,subcategory,item_type,"
           "specifications,source_lang,created_at,updated_at")
+# Профиль продавца для превью /s/<id>/: только id — есть ли такой продавец.
+# Имя, аватар и город профиля сюда НЕ берём: превью ложится в открытый
+# репозиторий сайта (решение владельца 29.11, вариант 3).
+PROFILE_FIELDS = "id"
+UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
 
 def fetch_adverts() -> list:
@@ -377,8 +390,40 @@ def fetch_adverts() -> list:
         offset += page
 
 
+def fetch_profiles(ids) -> dict:
+    """{id: {"id": id}} — какие продавцы есть в базе; одним запросом на
+    каждые 100 продавцов."""
+    ids = sorted(i for i in set(ids) if UUID_RE.match(i))
+    out = {}
+    for k in range(0, len(ids), 100):
+        url = (f"{SUPA}/rest/v1/profiles?select={PROFILE_FIELDS}"
+               f"&id=in.({','.join(ids[k:k + 100])})")
+        req = urllib.request.Request(url, headers={"apikey": ANON, "Authorization": f"Bearer {ANON}"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            for row in json.load(r):
+                oid = str(row.get("id") or "").lower()
+                if UUID_RE.match(oid):
+                    out[oid] = {"id": oid}
+    return out
+
+
 PHOTOS_DIR = "img/a"
 PHOTOS_MANIFEST = ".seo-photos.json"
+# Адрес фото пишет клиент (проверка безопасности 28.11, STG-3). Копию на
+# сайт (img/a/) и фото в превью продавца берём только из своего хранилища
+# объявлений и только с путём из обычных имён папок и файла: без «..»,
+# %-кодов, «?» и «#» — иначе ссылка уведёт, например, на чужой аватар в
+# соседней папке хранилища, и он ляжет в открытый репозиторий сайта. Только
+# JPEG/PNG/WebP (HEIC мессенджеры в превью не показывают).
+OWN_PHOTO_PREFIX = SUPA + "/storage/v1/object/public/advert-photos/"
+_OWN_PHOTO_RE = re.compile(re.escape(OWN_PHOTO_PREFIX)
+                           + r"(?:[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}/){1,4}"
+                           r"[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}\.(?i:jpe?g|png|webp)")
+
+
+def own_photo(p) -> str:
+    """Адрес фото из своего хранилища объявлений (правила выше) или ""."""
+    return p if isinstance(p, str) and _OWN_PHOTO_RE.fullmatch(p) else ""
 
 
 def sync_photos(out: str, ads: list) -> dict:
@@ -397,7 +442,7 @@ def sync_photos(out: str, ads: list) -> dict:
     keep, new = {}, {}
     for a in ads:
         src = ((a.get("photo") or [None])[0] or "")
-        if (a.get("city") or "") not in CITIES or not src.startswith(SUPA + "/storage/"):
+        if (a.get("city") or "") not in CITIES or not own_photo(src):
             continue
         rel = f"{PHOTOS_DIR}/{a['id']}.jpg"
         p = os.path.join(out, rel)
@@ -1034,6 +1079,216 @@ def build(out: str, ads: list, now: datetime.datetime, local: dict = None) -> di
     return files
 
 
+# ---- Страницы продавцов (/s/<id>/) ----------------------------------------
+# Превью ссылки «Поделиться продавцом» (решение владельца 29.11, вариант 3):
+# «15 объявлений на Avail · Пхукет» + фото из его объявлений. Страницы лежат
+# в ОТКРЫТОМ репозитории сайта, и всё, что туда попало, остаётся в истории
+# навсегда, поэтому в них нет ничего из профиля: ни имени, ни аватара, ни
+# телефона, ни города профиля — только число объявлений, раздел, район и
+# город объявлений и фото объявления. Имя страница показывает в браузере
+# (s/index.html берёт его из базы открытым ключом). Имя папки — id продавца
+# (он и так открыт: owner_id у объявлений, ссылки приложения).
+
+SELLER_TEMPLATE = "s/index.html"  # кладёт build_landing.py (site/s/index.html)
+_SELLER_META = (
+    (r'<html lang="[^"]*">', lambda v: f'<html lang="{v["lang"]}">'),
+    (r"<title>[^<]*</title>", lambda v: f"<title>{v['title']}</title>"),
+    (r'<meta name="description" content="[^"]*">', lambda v: f'<meta name="description" content="{v["desc"]}">'),
+    (r'<meta property="og:url" content="[^"]*">', lambda v: f'<meta property="og:url" content="{v["url"]}">'),
+    (r'<meta property="og:title" content="[^"]*">', lambda v: f'<meta property="og:title" content="{v["title"]}">'),
+    (r'<meta property="og:description" content="[^"]*">',
+     lambda v: f'<meta property="og:description" content="{v["desc"]}">'),
+    (r'<meta property="og:image" content="[^"]*">', lambda v: f'<meta property="og:image" content="{v["image"]}">'),
+)
+
+# Тексты превью. Формы слова «объявление» — как listings в
+# site/src/i18n_seller.json (страница в браузере пишет так же «15 объявлений
+# · Пхукет»); проверяет build_seo_test.py.
+SELLER_UI = {
+    "ru": {"listings": ("объявление", "объявления", "объявлений"), "title": "{n} {listings} на Avail",
+           "desc": "{what}. Пишите продавцу на своём языке — Avail переведёт."},
+    "en": {"listings": ("listing", "listings"), "title": "{n} {listings} on Avail",
+           "desc": "{what}. Message the seller in your own language — Avail translates."},
+    "th": {"listings": ("ประกาศ",), "title": "{n} {listings}บน Avail",
+           "desc": "{what} ทักผู้ขายเป็นภาษาของคุณ — Avail แปลให้"},
+    "zh": {"listings": ("条信息",), "title": "Avail 上的 {n} {listings}",
+           "desc": "{what}。用您的语言联系卖家 — Avail 自动翻译。"},
+    "id": {"listings": ("iklan",), "title": "{n} {listings} di Avail",
+           "desc": "{what}. Kirim pesan ke penjual dalam bahasa Anda — Avail menerjemahkan."},
+    "ms": {"listings": ("iklan",), "title": "{n} {listings} di Avail",
+           "desc": "{what}. Hantar mesej kepada penjual dalam bahasa anda — Avail menterjemah."},
+    "vi": {"listings": ("tin đăng",), "title": "{n} {listings} trên Avail",
+           "desc": "{what}. Nhắn người bán bằng ngôn ngữ của bạn — Avail sẽ dịch."},
+    "km": {"listings": ("ប្រកាស",), "title": "{n} {listings} នៅលើ Avail",
+           "desc": "{what}។ ផ្ញើសារទៅអ្នកលក់ជាភាសារបស់អ្នក — Avail បកប្រែ។"},
+}
+# Фото превью — только из своего хранилища объявлений: own_photo() (STG-3).
+
+
+def seller_groups(ads: list) -> dict:
+    """{id продавца (uuid строчными): его объявления} — порядок как в выборке
+    (новые первыми). Объявления без владельца или с кривым id пропускаем."""
+    out = {}
+    for a in ads:
+        oid = str(a.get("owner_id") or "").strip().lower()
+        if UUID_RE.match(oid):
+            out.setdefault(oid, []).append(a)
+    return out
+
+
+def _most(values: list):
+    """Самое частое непустое значение и сколько раз оно встретилось."""
+    n = {}
+    for v in values:
+        if v:
+            n[v] = n.get(v, 0) + 1
+    if not n:
+        return "", 0
+    best = sorted(n.items(), key=lambda kv: (-kv[1], kv[0]))[0]
+    return best
+
+
+def listing_word(lang: str, n: int) -> str:
+    """«объявление / объявления / объявлений» для n — правило форм как у
+    plural() на s/index.html."""
+    f = SELLER_UI[lang]["listings"]
+    if len(f) >= 3:
+        a, b = n % 10, n % 100
+        return f[0] if a == 1 and b != 11 else f[1] if 2 <= a <= 4 and not 12 <= b <= 14 else f[2]
+    if len(f) == 2:
+        return f[0] if n == 1 else f[1]
+    return f[0]
+
+
+def template_cities(template: str) -> dict:
+    """Названия городов на языках из s/index.html (var CITIES — их туда
+    кладёт build_landing.py из site/src/i18n_seller.json): {язык: {город:
+    название}} плюс CITIES этой сборки. Не разобралось — только CITIES.
+    Город, которого нет ни в одном языке, в превью не пишем."""
+    out = {}
+    m = re.search(r"var CITIES = (\{.*?\});\n", template)
+    if m:
+        try:
+            got = json.loads(m.group(1))
+            if isinstance(got, dict):
+                out = {l: dict(v) for l, v in got.items() if l in LANGS and isinstance(v, dict)}
+        except ValueError:
+            out = {}
+    for c, names in CITIES.items():
+        for l in LANGS:
+            out.setdefault(l, {}).setdefault(c, names.get(l, c))
+    return out
+
+
+def seller_page(template: str, title: str, desc: str, image: str, url: str, lang: str = "en"):
+    """Страница /s/<id>/: шаблон /s/index.html с превью продавца. Скрипт и
+    разметка — те же (id берётся из адреса). Всё в превью экранируется
+    (город и район пишет продавец). None — шаблон не тот (нет нужных тегов)."""
+    head, sep, body = template.partition("</head>")
+    if not sep or 'name="robots" content="noindex"' not in head:
+        return None
+    vals = {"title": html.escape(title, quote=True), "desc": html.escape(desc, quote=True),
+            "image": html.escape(image, quote=True), "url": html.escape(url, quote=True),
+            "lang": lang if lang in LANGS else DEFAULT_LANG}
+    for rx, fn in _SELLER_META:
+        head, n = re.subn(rx, lambda m, fn=fn: fn(vals), head, count=1)
+        if n != 1:
+            return None
+    return head + sep + body
+
+
+def seller_preview(oid: str, xs: list, local: dict, cities: dict) -> dict:
+    """Превью продавца только из его активных объявлений (без профиля):
+    язык — самый частый язык оригинала его объявлений (как у /a/<id>/),
+    заголовок «<N> объявлений на Avail · <город>», описание «<раздел> —
+    <район>, <город>. Пишите продавцу…», фото — копия первого фото объявления
+    на avail.asia, иначе первое фото объявления из своего хранилища
+    (own_photo), иначе обложка Avail. Город и район — только из справочников
+    (их пишет продавец)."""
+    lang = _most([src_lang(a) for a in xs])[0] or DEFAULT_LANG
+    ui = SELLER_UI[lang]
+    n = len(xs)
+    known = set().union(*cities.values()) if cities else set(CITIES)
+    city = _most([c for c in (str(a.get("city") or "").strip() for a in xs) if c in known])[0]
+    cname = ((cities.get(lang) or {}).get(city) or city) if city else ""
+    title = ui["title"].format(n=n, listings=listing_word(lang, n))
+    if cname:
+        title += " · " + cname
+    cat, cat_n = _most([cat_slug(a) for a in xs])
+    label = CATS[cat][lang] if cat in CATS and cat_n * 2 >= n else GENERIC_CAT[lang]
+    dist, dist_n = _most([known_district(a.get("district")) for a in xs
+                          if city in CITIES and str(a.get("city") or "").strip() == city])
+    place = ", ".join(x for x in ((district_name(dist, lang) if dist and dist_n * 2 >= n else ""), cname) if x)
+    desc = ui["desc"].format(what=f"{label} — {place}" if place else label)
+    image = ""
+    for a in xs:
+        if a.get("id") in local and own_photo((a.get("photo") or [None])[0]):
+            image = f"{ORIGIN}/{local[a['id']]}"
+            break
+    if not image:
+        for a in xs:
+            image = own_photo((a.get("photo") or [None])[0])
+            if image:
+                break
+    return {"lang": lang, "title": title, "desc": desc, "image": image or f"{ORIGIN}/assets/img/og.jpg",
+            "url": f"{ORIGIN}/s/{oid}/"}
+
+
+def build_sellers(template: str, ads: list, profiles: dict, local: dict = None) -> dict:
+    """{"s/<id>/index.html": страница} для каждого продавца, у которого есть
+    активные объявления и который есть в базе (profiles — только чьи id
+    есть; что ещё лежит в профиле, сюда не попадает). 0 объявлений — нет
+    страницы (ссылка откроется общим превью через 404.html → /s/?id=)."""
+    local = local or {}
+    cities = template_cities(template)
+    files = {}
+    for oid, xs in seller_groups(ads).items():
+        if oid not in profiles:
+            continue
+        v = seller_preview(oid, xs, local, cities)
+        text = seller_page(template, v["title"], v["desc"], v["image"], v["url"], v["lang"])
+        if text is None:
+            print("страницы продавцов пропущены: в s/index.html нет нужных тегов")
+            return {}
+        files[f"s/{oid}/index.html"] = text
+    return files
+
+
+def seller_files(out: str, ads: list, local: dict) -> dict:
+    """Страницы продавцов для этой ночи. Нет шаблона — без них (ссылка
+    /s/<id>/ всё равно откроется через 404.html → /s/?id=, только превью
+    будет общим). База не ответила про продавцов — собираем заново тем, у
+    кого страница была вчера (previous_sellers)."""
+    try:
+        with open(os.path.join(out, SELLER_TEMPLATE), encoding="utf-8") as f:
+            template = f.read()
+    except OSError:
+        print("страницы продавцов пропущены: нет", SELLER_TEMPLATE)
+        return {}
+    try:
+        profiles = fetch_profiles(seller_groups(ads).keys())
+    except Exception as e:  # превью продавцов необязательно — остальной сайт собираем
+        profiles = previous_sellers(out, ads)
+        print("продавцы не загрузились:", e, "— страницы тем, у кого были вчера:", len(profiles))
+    return build_sellers(template, ads, profiles, local)
+
+
+def previous_sellers(out: str, ads: list) -> dict:
+    """{id: {"id": id}} тех, у кого вчера была страница s/<id>/index.html и
+    сегодня есть объявления: разовый сбой базы не должен стирать (и завтра
+    заново добавлять) все страницы в репозитории сайта. Страницы
+    пересобираются по сегодняшним объявлениям — вчерашний файл целиком не
+    переносится (в старом виде в превью было имя). Продавцы без объявлений
+    (бан, удаление) уходят как обычно."""
+    return {oid: {"id": oid} for oid in seller_groups(ads)
+            if os.path.isfile(os.path.join(out, "s", oid, "index.html"))}
+
+
+def indexable(urls: list) -> list:
+    """Адреса для IndexNow без страниц продавцов (они noindex)."""
+    return [u for u in urls if not u.startswith(ORIGIN + "/s/")]
+
+
 def write(out: str, files: dict) -> list:
     """Записать файлы; удалить собранное прошлой ночью и больше не нужное.
     Возвращает адреса страниц, которые изменились (для IndexNow)."""
@@ -1113,16 +1368,19 @@ def main():
     ads = fetch_adverts()
     local = sync_photos(out, ads)
     files = build(out, ads, now, local)
+    sellers = seller_files(out, ads, local)
+    files.update(sellers)
     changed = write(out, files)
-    print(f"объявлений: {len(ads)}, страниц: {len(files) - 1}, изменилось: {len(changed)}")
+    print(f"объявлений: {len(ads)}, страниц: {len(files) - 1} (продавцов: {len(sellers)}), "
+          f"изменилось: {len(changed)}")
     if "--ping-all" in sys.argv:
         # Разово (запуск seo.yml вручную с ping_all): сообщить Bing и Яндексу
         # обо всех страницах сразу — после крупной переделки сайта.
         every = [ORIGIN + "/" + rel[: -len("index.html")] for rel in files if rel.endswith("index.html")]
         homes = [ORIGIN + f"/{l}/" for l in LANGS if l != "ru"]  # главные на языках (build_landing.py)
-        indexnow(out, [ORIGIN + "/", ORIGIN + "/llms.txt"] + homes + every)
+        indexnow(out, indexable([ORIGIN + "/", ORIGIN + "/llms.txt"] + homes + every))
     elif "--ping" in sys.argv:
-        indexnow(out, changed)
+        indexnow(out, indexable(changed))
 
 
 if __name__ == "__main__":

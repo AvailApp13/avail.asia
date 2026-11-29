@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seller's listings — Avail</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="All listings by this seller on Avail. Message them in your own language — Avail translates.">
+<meta name="theme-color" content="#141218">
+<meta property="og:site_name" content="Avail">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://avail.asia/s/">
+<meta property="og:title" content="Seller's listings on Avail">
+<meta property="og:description" content="All listings by this seller on Avail. Message them in your own language — Avail translates.">
+<meta property="og:image" content="https://avail.asia/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/img/logo.png">
+<link rel="stylesheet" href="/s/fonts.css">
+<style>
+/* Страница продавца по ссылке «Поделиться» (макет одобрен владельцем 28.11.2026):
+   avail.asia/s/<id продавца>/. Тот же тёмный стиль, что у страницы объявления
+   и «Стать партнёром». Шрифты — отдельным файлом /s/fonts.css: страница
+   повторяется у каждого продавца (site/seo/build_seo.py), а файл шрифтов
+   браузер скачивает один раз. Телефона продавца на странице нет. */
+:root{
+  --bg:#141218;--surface:#1c1b1f;--raised:#25232b;--line:rgba(243,241,247,.09);
+  --fg:#f3f1f7;--muted:#a6a1b2;--pink:#EC3B77;--blue:#3AA5F0;
+  --grad:linear-gradient(90deg,var(--pink),var(--blue));
+  --display:"Unbounded","Manrope",system-ui,sans-serif;
+  --body:"Manrope",system-ui,-apple-system,"Segoe UI","Noto Sans","Noto Sans Thai","PingFang SC","Noto Sans SC","Noto Sans Khmer",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.5 var(--body);overflow-x:hidden}
+a{color:inherit}
+img{max-width:100%;display:block}
+:focus-visible{outline:2.5px solid var(--blue);outline-offset:3px;border-radius:8px}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:rgba(20,18,24,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:11;background:var(--bg)}
+.nav{display:flex;align-items:center;gap:12px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none}
+.brand img{width:32px;height:32px}
+.brand b{font:800 20px var(--display);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sp{flex:1}
+.lang select{background:var(--raised);color:var(--fg);border:1px solid var(--line);border-radius:12px;height:38px;max-width:46vw;padding:0 8px;font:600 14px var(--body)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+main{padding-block:20px 40px}
+.who{display:flex;gap:14px;align-items:center}
+.ava{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--grad);color:#fff;font:800 27px var(--display)}
+.ava img{width:100%;height:100%;object-fit:cover}
+.who h1{font:800 21px/1.2 var(--display);margin:0;overflow-wrap:anywhere}
+.meta{margin:4px 0 0;color:var(--muted);font-size:14.5px;font-weight:600}
+.cta{display:grid;gap:8px;margin:18px 0 22px;max-width:480px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 20px;border-radius:14px;border:0;cursor:pointer;font:700 15.5px var(--body);text-align:center;text-decoration:none;transition:transform .2s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn-pink{background:var(--pink);color:#fff;box-shadow:0 14px 34px -14px rgba(236,59,119,.75)}
+.note{color:var(--muted);font-size:13px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:5px;text-decoration:none;min-width:0}
+.ph{aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.card .t{font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.card .p{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.foot-note{margin:22px auto 0;max-width:520px;color:var(--muted);font-size:13px;text-align:center}
+.state{display:grid;place-items:center;gap:14px;text-align:center;padding:72px 0;color:var(--muted)}
+.state h1{font:800 24px var(--display);color:var(--fg);margin:0}
+.state p{margin:0;max-width:440px}
+.skel{background:linear-gradient(90deg,var(--surface),var(--raised),var(--surface));background-size:200% 100%;animation:sk 1.2s linear infinite;border-radius:12px}
+.skel.ava{background-color:var(--surface)}
+@keyframes sk{to{background-position:-200% 0}}
+footer{padding-block:20px calc(36px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--line)}
+footer a{text-decoration:none}
+@media (min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.who h1{font-size:26px}.ava{width:76px;height:76px}}
+@media (min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/" aria-label="Home" data-i-aria="home"><img src="/assets/img/logo.png" alt=""><b>Avail</b></a>
+    <span class="sp"></span>
+    <label class="lang"><span class="vh" data-i="lang">Language</span>
+      <select id="langSel" aria-label="Language" data-i-aria="lang"><option value="ru">Русский</option><option value="en" selected>English</option><option value="th">ไทย</option><option value="zh">中文</option><option value="id">Bahasa Indonesia</option><option value="ms">Bahasa Melayu</option><option value="vi">Tiếng Việt</option><option value="km">ខ្មែរ</option></select>
+    </label>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="loading" aria-busy="true">
+    <div class="who"><span class="ava skel"></span><div style="flex:1"><div class="skel" style="height:22px;width:60%"></div><div class="skel" style="height:14px;width:40%;margin-top:10px"></div></div></div>
+    <div class="cta"><div class="skel" style="height:50px"></div></div>
+    <div class="grid"><div class="skel" style="aspect-ratio:4/3"></div><div class="skel" style="aspect-ratio:4/3"></div><div class="skel" style="aspect-ratio:4/3"></div><div class="skel" style="aspect-ratio:4/3"></div></div>
+  </div>
+
+  <div id="notfound" class="state" hidden>
+    <h1 data-i="nfT">Seller not found</h1>
+    <p data-i="nfD">The link may be out of date, or the seller has no listings right now. See other offers in the Avail feed.</p>
+    <a class="btn btn-pink" href="/app/" data-i="openFeed">Open the feed</a>
+  </div>
+
+  <div id="error" class="state" hidden>
+    <h1 data-i="errT">Couldn't load</h1>
+    <p data-i="errD">Check your connection and try again.</p>
+    <button class="btn btn-pink" id="retry" type="button" data-i="retry">Try again</button>
+  </div>
+
+  <section id="seller" hidden>
+    <div class="who">
+      <span class="ava" id="ava"><img id="avaImg" alt="" hidden><span id="avaInit"></span></span>
+      <div><h1 id="name"></h1><p class="meta" id="meta"></p></div>
+    </div>
+    <div class="cta">
+      <a class="btn btn-pink" id="cta" href="/download?s=seller_share" data-i="cta">Get Avail and message the seller</a>
+      <span class="note" data-i="ctaNote">Chat with translation into 8 languages · free</span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="foot-note" data-i="foot">Tap a listing to open it. We don't show the seller's phone number — you contact them only through Avail chat.</p>
+  </section>
+</main>
+
+<footer>© 2026 Avail · <a href="/legal/privacy/">Privacy</a></footer>
+
+<script>
+(function () {
+  "use strict";
+  var I18N = {"ru":{"docTitle":"Объявления продавца — Avail","lang":"Язык","home":"На главную","listings":["объявление","объявления","объявлений"],"cta":"Скачать Avail и написать продавцу","ctaNote":"Чат с переводом на 8 языков · бесплатно","foot":"Нажмите на объявление, чтобы открыть его. Телефон продавца не показываем — связь только через чат Avail.","nfT":"Продавец не найден","nfD":"Возможно, ссылка устарела или у продавца сейчас нет объявлений. Посмотрите другие в ленте Avail.","openFeed":"Открыть ленту","errT":"Не удалось загрузить","errD":"Проверьте интернет и попробуйте ещё раз.","retry":"Повторить","noName":"Продавец"},"en":{"docTitle":"Seller's listings — Avail","lang":"Language","home":"Home","listings":["listing","listings"],"cta":"Get Avail and message the seller","ctaNote":"Chat with translation into 8 languages · free","foot":"Tap a listing to open it. We don't show the seller's phone number — you contact them only through Avail chat.","nfT":"Seller not found","nfD":"The link may be out of date, or the seller has no listings right now. See other offers in the Avail feed.","openFeed":"Open the feed","errT":"Couldn't load","errD":"Check your connection and try again.","retry":"Try again","noName":"Seller"},"th":{"docTitle":"ประกาศของผู้ขาย — Avail","lang":"ภาษา","home":"หน้าแรก","listings":["ประกาศ"],"cta":"ดาวน์โหลด Avail แล้วทักผู้ขาย","ctaNote":"แชทพร้อมแปล 8 ภาษา · ฟรี","foot":"แตะที่ประกาศเพื่อเปิดดู เราไม่แสดงเบอร์โทรของผู้ขาย — ติดต่อผ่านแชท Avail เท่านั้น","nfT":"ไม่พบผู้ขาย","nfD":"ลิงก์อาจหมดอายุ หรือผู้ขายยังไม่มีประกาศในตอนนี้ ดูประกาศอื่นในฟีด Avail","openFeed":"เปิดฟีด","errT":"โหลดไม่สำเร็จ","errD":"ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง","retry":"ลองอีกครั้ง","noName":"ผู้ขาย"},"zh":{"docTitle":"卖家的信息 — Avail","lang":"语言","home":"首页","listings":["条信息"],"cta":"下载 Avail，联系卖家","ctaNote":"聊天支持 8 种语言翻译 · 免费","foot":"点击信息即可打开。我们不显示卖家的电话号码——只能通过 Avail 聊天联系。","nfT":"未找到该卖家","nfD":"链接可能已失效，或该卖家目前没有在售信息。去 Avail 信息流看看其他的。","openFeed":"打开信息流","errT":"加载失败","errD":"请检查网络后重试。","retry":"重试","noName":"卖家"},"vi":{"docTitle":"Tin đăng của người bán — Avail","lang":"Ngôn ngữ","home":"Trang chủ","listings":["tin đăng"],"cta":"Tải Avail và nhắn tin cho người bán","ctaNote":"Chat có dịch sang 8 ngôn ngữ · miễn phí","foot":"Chạm vào tin đăng để mở. Chúng tôi không hiển thị số điện thoại của người bán — chỉ liên hệ qua chat Avail.","nfT":"Không tìm thấy người bán","nfD":"Liên kết có thể đã cũ hoặc người bán hiện chưa có tin đăng nào. Xem tin khác trong bảng tin Avail.","openFeed":"Mở bảng tin","errT":"Không tải được","errD":"Kiểm tra kết nối mạng và thử lại.","retry":"Thử lại","noName":"Người bán"},"id":{"docTitle":"Iklan penjual — Avail","lang":"Bahasa","home":"Beranda","listings":["iklan"],"cta":"Unduh Avail dan kirim pesan ke penjual","ctaNote":"Chat dengan terjemahan ke 8 bahasa · gratis","foot":"Ketuk iklan untuk membukanya. Kami tidak menampilkan nomor telepon penjual — hubungi hanya lewat chat Avail.","nfT":"Penjual tidak ditemukan","nfD":"Tautan mungkin sudah kedaluwarsa atau penjual belum punya iklan saat ini. Lihat iklan lain di feed Avail.","openFeed":"Buka feed","errT":"Gagal memuat","errD":"Periksa koneksi internet Anda dan coba lagi.","retry":"Coba lagi","noName":"Penjual"},"ms":{"docTitle":"Iklan penjual — Avail","lang":"Bahasa","home":"Laman utama","listings":["iklan"],"cta":"Muat turun Avail dan hantar mesej kepada penjual","ctaNote":"Sembang dengan terjemahan ke 8 bahasa · percuma","foot":"Ketik iklan untuk membukanya. Kami tidak memaparkan nombor telefon penjual — hubungi hanya melalui sembang Avail.","nfT":"Penjual tidak ditemui","nfD":"Pautan mungkin sudah lapuk atau penjual tiada iklan buat masa ini. Lihat iklan lain dalam suapan Avail.","openFeed":"Buka suapan","errT":"Tidak dapat dimuatkan","errD":"Semak sambungan internet anda dan cuba lagi.","retry":"Cuba lagi","noName":"Penjual"},"km":{"docTitle":"ប្រកាសរបស់អ្នកលក់ — Avail","lang":"ភាសា","home":"ទំព័រដើម","listings":["ប្រកាស"],"cta":"ទាញយក Avail ហើយផ្ញើសារទៅអ្នកលក់","ctaNote":"ជជែកជាមួយការបកប្រែ 8 ភាសា · ឥតគិតថ្លៃ","foot":"ចុចលើប្រកាសដើម្បីបើកមើល។ យើងមិនបង្ហាញលេខទូរស័ព្ទរបស់អ្នកលក់ទេ — ទាក់ទងតាមរយៈការជជែក Avail ប៉ុណ្ណោះ។","nfT":"រកមិនឃើញអ្នកលក់","nfD":"តំណនេះប្រហែលជាហួសសុពលភាពហើយ ឬអ្នកលក់មិនទាន់មានប្រកាសនៅពេលនេះទេ។ មើលប្រកាសផ្សេងទៀតក្នុង Avail។","openFeed":"បើកព័ត៌មាន","errT":"មិនអាចផ្ទុកបានទេ","errD":"សូមពិនិត្យអ៊ីនធឺណិត ហើយព្យាយាមម្ដងទៀត។","retry":"ព្យាយាមម្ដងទៀត","noName":"អ្នកលក់"}};
+  var CITIES = {"ru":{"Bangkok":"Бангкок","Phuket":"Пхукет","Pattaya":"Паттайя","Chiang Mai":"Чиангмай","Chiang Rai":"Чианграй","Koh Samui":"Самуи","Koh Phangan":"Панган","Koh Tao":"Ко Тао","Koh Chang":"Ко Чанг","Koh Samet":"Ко Самет","Krabi":"Краби","Hua Hin":"Хуахин","Khao Lak":"Кхао Лак","Moscow":"Москва","Saint Petersburg":"Санкт-Петербург"},"th":{"Bangkok":"กรุงเทพฯ","Phuket":"ภูเก็ต","Pattaya":"พัทยา","Chiang Mai":"เชียงใหม่","Chiang Rai":"เชียงราย","Koh Samui":"เกาะสมุย","Koh Phangan":"เกาะพะงัน","Koh Tao":"เกาะเต่า","Koh Chang":"เกาะช้าง","Koh Samet":"เกาะเสม็ด","Krabi":"กระบี่","Hua Hin":"หัวหิน","Khao Lak":"เขาหลัก"},"zh":{"Bangkok":"曼谷","Phuket":"普吉岛","Pattaya":"芭提雅","Chiang Mai":"清迈","Chiang Rai":"清莱","Koh Samui":"苏梅岛","Koh Phangan":"帕岸岛","Koh Tao":"涛岛","Koh Chang":"象岛","Koh Samet":"沙美岛","Krabi":"甲米","Hua Hin":"华欣","Khao Lak":"考拉"},"km":{"Bangkok":"បាងកក","Phuket":"ភូកេត"},"vi":{"Bangkok":"Băng Cốc"}};
+  // Города, у объявлений которых есть готовая страница /a/<id>/ (site/seo/
+  // build_seo.py, CITIES). Остальные открываются через /a/?id=<id>.
+  var STATIC_CITIES = ["Phuket"];
+  var SUPA = "https://paikboidnrgthyxpwdrk.supabase.co";
+  var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBhaWtib2lkbnJndGh5eHB3ZHJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0OTM2NDksImV4cCI6MjA5NjA2OTY0OX0.4RcHFtSg1lxytBEk4HrWaN_dtmshcTfVWd2VVf8LaO4";
+  // Только публичные колонки (0043); телефона здесь нет и не будет.
+  var PROFILE_COLS = "id,name,avatar,city,country,rating,reviews_count,verify,created_at";
+  // Цена — только price/currency, как на странице объявления /a/: shown_price
+  // хранит прошлую цену и не сбрасывается, когда продавец убрал цену.
+  var AD_COLS = "id,name,translations_name,price,currency,photo,city,district";
+  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  function $(id) { return document.getElementById(id); }
+
+  // Язык: выбранный на сайте (avail.lang — общий ключ с витриной), иначе язык
+  // браузера, иначе английский.
+  function pickLang() {
+    var s = null;
+    try { s = localStorage.getItem("avail.lang"); } catch (e) { s = null; }
+    if (s && I18N[s]) return s;
+    var nav = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
+    for (var i = 0; i < nav.length; i++) {
+      var l = String(nav[i] || "").slice(0, 2).toLowerCase();
+      if (l === "in") l = "id";  // старый код индонезийского (Android)
+      if (I18N[l]) return l;
+    }
+    return "en";
+  }
+  var lang = pickLang();
+  function t(k) { return (I18N[lang] && I18N[lang][k]) || I18N.en[k] || ""; }
+
+  // id продавца: avail.asia/s/<uuid>/ (готовая страница с превью), а также
+  // /s/?id=<uuid> (сюда уводит 404.html) и /s/<uuid> без косой черты.
+  function sellerId() {
+    var m = /^\/s\/([^\/]+)\/?$/.exec(String(location.pathname || ""));
+    var fromPath = m ? m[1].trim().toLowerCase() : "";
+    if (UUID.test(fromPath)) return fromPath;
+    var q = "";
+    try { q = new URLSearchParams(location.search || "").get("id") || ""; } catch (e) { q = ""; }
+    q = q.trim().toLowerCase();
+    return UUID.test(q) ? q : "";
+  }
+
+  function plural(n) {
+    var f = t("listings");
+    if (!Array.isArray(f) || !f.length) f = I18N.en.listings;
+    if (f.length >= 3) {
+      var a = n % 10, b = n % 100;
+      return f[a === 1 && b !== 11 ? 0 : (a >= 2 && a <= 4 && (b < 12 || b > 14)) ? 1 : 2];
+    }
+    if (f.length === 2) return f[n === 1 ? 0 : 1];
+    return f[0];
+  }
+  function cityName(c) {
+    var s = String(c || "").trim();
+    return (CITIES[lang] && CITIES[lang][s]) || s;
+  }
+  // Перевод названия на язык гостя (ключи вида ru_RU, en_US).
+  function translated(map, fallback) {
+    if (!map || typeof map !== "object") return fallback;
+    var keys = Object.keys(map);
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i].toLowerCase().indexOf(lang) === 0 && typeof map[keys[i]] === "string" && map[keys[i]]) return map[keys[i]];
+    }
+    return fallback;
+  }
+  // Фото и аватар — только https: ссылку на картинку пишет сам продавец.
+  function photoUrl(p) {
+    if (typeof p !== "string" || !p.trim()) return null;
+    try {
+      var u = new URL(p.trim());
+      return u.protocol === "https:" ? u.href : null;
+    } catch (e) { return null; }
+  }
+  function priceText(a) {
+    var p = a.price;
+    var cur = a.currency || "";
+    var n = Number(p);
+    if (p == null || p === "" || !isFinite(n) || n <= 0) return "";
+    // ru-RU разделяет тысячи неразрывным пробелом: «6 500 000 THB».
+    return n.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + (cur ? " " + String(cur) : "");
+  }
+  function adHref(a) {
+    return STATIC_CITIES.indexOf(a.city) >= 0 ? "/a/" + a.id + "/" : "/a/?id=" + a.id;
+  }
+  function topCity(list) {
+    var n = {}, best = "", max = 0;
+    list.forEach(function (a) {
+      var c = String(a.city || "").trim();
+      if (!c) return;
+      n[c] = (n[c] || 0) + 1;
+      if (n[c] > max) { max = n[c]; best = c; }
+    });
+    return best;
+  }
+
+  var screen = "loading";
+  var data = null;
+
+  function applyTexts() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i]").forEach(function (el) { var v = t(el.dataset.i); if (typeof v === "string" && v) el.textContent = v; });
+    document.querySelectorAll("[data-i-aria]").forEach(function (el) { var v = t(el.dataset.iAria); if (typeof v === "string" && v) el.setAttribute("aria-label", v); });
+    var sel = $("langSel");
+    if (sel) sel.value = lang;
+  }
+
+  function show(which) {
+    screen = which;
+    ["loading", "notfound", "error", "seller"].forEach(function (s) { $(s).hidden = s !== which; });
+    if (which === "notfound") document.title = t("nfT") + " — Avail";
+    else if (which === "error") document.title = t("errT") + " — Avail";
+    else if (which === "loading") document.title = t("docTitle");
+  }
+
+  // Всё, что пришло из базы, вставляем только как текст или свойство
+  // элемента — никакого HTML (имя и названия пишет сам продавец).
+  function card(a) {
+    var link = document.createElement("a");
+    link.className = "card";
+    link.href = adHref(a);
+    var ph = document.createElement("div");
+    ph.className = "ph";
+    var src = photoUrl((Array.isArray(a.photo) ? a.photo : [])[0]);
+    if (src) {
+      var img = document.createElement("img");
+      img.loading = "lazy";
+      img.alt = "";
+      img.src = src;
+      ph.append(img);
+    }
+    var title = document.createElement("span");
+    title.className = "t";
+    title.textContent = translated(a.translations_name, String(a.name || ""));
+    var price = document.createElement("b");
+    price.className = "p";
+    price.textContent = priceText(a);
+    link.append(ph, title, price);
+    return link;
+  }
+
+  function render() {
+    var p = data.profile, list = data.adverts;
+    var name = String(p.name || "").trim() || t("noName");
+    document.title = name + " — Avail";
+    $("name").textContent = name;
+    var city = cityName(String(p.city || "").trim() || topCity(list));
+    $("meta").textContent = [list.length + " " + plural(list.length), city].filter(Boolean).join(" · ");
+    var ava = photoUrl(p.avatar);
+    var img = $("avaImg");
+    var init = $("avaInit");
+    init.textContent = (Array.from(name)[0] || "A").toUpperCase();
+    if (ava) {
+      img.onerror = function () { img.hidden = true; init.hidden = false; };
+      img.src = ava;
+      img.hidden = false;
+      init.hidden = true;
+    } else {
+      img.hidden = true;
+      init.hidden = false;
+    }
+    $("grid").replaceChildren.apply($("grid"), list.map(card));
+    show("seller");
+  }
+
+  function getJson(url) {
+    return fetch(url, { headers: { apikey: ANON, Authorization: "Bearer " + ANON } }).then(function (r) {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    });
+  }
+
+  // «Не найдено» — неверная ссылка, нет профиля или нет активных объявлений
+  // (заблокированных и удаляющихся продавцов база гостю не отдаёт);
+  // сбой сети — отдельный экран с «Повторить».
+  function load() {
+    data = null;
+    show("loading");
+    var id = sellerId();
+    if (!id) { show("notfound"); return Promise.resolve(); }
+    return Promise.all([
+      getJson(SUPA + "/rest/v1/profiles?id=eq." + id + "&select=" + PROFILE_COLS + "&limit=1"),
+      getJson(SUPA + "/rest/v1/adverts?owner_id=eq." + id + "&status=eq.active&is_draft=eq.false&select=" + AD_COLS + "&order=created_at.desc")
+    ]).then(function (res) {
+      var profile = Array.isArray(res[0]) ? res[0][0] : null;
+      var adverts = (Array.isArray(res[1]) ? res[1] : []).filter(function (a) {
+        if (!a || typeof a.id !== "string") return false;
+        a.id = a.id.toLowerCase();
+        return UUID.test(a.id);
+      });
+      if (!profile || !adverts.length) { show("notfound"); return; }
+      data = { profile: profile, adverts: adverts };
+      render();
+    }).catch(function () {
+      // Сбой сети, ошибка базы или неожиданный ответ — не оставлять
+      // заглушку загрузки навсегда.
+      data = null;
+      show("error");
+    });
+  }
+
+  applyTexts();
+  var sel = $("langSel");
+  sel.addEventListener("change", function () {
+    if (!I18N[sel.value]) return;
+    lang = sel.value;
+    try { localStorage.setItem("avail.lang", lang); } catch (e) { /* без запоминания */ }
+    applyTexts();
+    if (screen === "seller" && data) render(); else show(screen);
+  });
+  $("retry").addEventListener("click", load);
+  load();
+})();
+</script>
+</body>
+</html>

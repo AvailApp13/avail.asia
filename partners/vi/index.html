@@ -98,6 +98,8 @@ section.block{padding:clamp(34px,5vw,64px) 0}
 .chips label:has(input:checked){border-color:var(--blue);background:rgba(58,165,240,.12)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .consent{color:var(--muted);font-size:14px;margin:6px 0 18px}
+/* Проверка «я не робот» (Turnstile, безопасность 2.4): видна, только когда включена на сервере. */
+.captcha{min-height:65px;margin:6px 0 4px}
 .consent a{color:var(--fg)}
 .formerr{color:var(--err);margin:0 0 14px}
 .done{text-align:center;padding:10px 0}
@@ -212,6 +214,9 @@ footer a:hover{color:var(--fg)}
           </div>
           <!-- Ловушка для ботов: человек это поле не видит (0216: заполнено → «принято», но ничего не пишется). -->
           <div class="hp" aria-hidden="true"><label>Website <input type="text" name="hp" tabindex="-1" autocomplete="off"></label></div>
+          <!-- Проверка «я не робот» (Cloudflare Turnstile): показывается, только если включена на сервере
+               (app_config 'captcha': enabled, site_key, partners). -->
+          <div class="captcha" id="pCaptcha" hidden></div>
           <p class="consent">Khi gửi đăng ký, bạn chấp nhận <a href="https://avail.asia/legal/terms/vi/" target="_blank" rel="noopener">Điều khoản sử dụng</a> và <a href="https://avail.asia/legal/privacy/vi/" target="_blank" rel="noopener">Chính sách quyền riêng tư</a>.</p>
           <p class="formerr" id="formErr" role="alert" hidden></p>
           <button class="btn btn-grad" type="submit" id="pSubmit">Gửi đăng ký</button>
@@ -247,13 +252,62 @@ footer a:hover{color:var(--fg)}
   // Заявка уходит в public.partner_apply (миграция 0216) — обычный RPC с
   // публичным anon-ключом, как счётчик /download (public.download_hit).
   var API = "https://paikboidnrgthyxpwdrk.supabase.co/rest/v1/rpc/partner_apply";
+  // Проверка «я не робот» (безопасность 2.4). Включена на сервере (строка app_config 'captcha':
+  // enabled, site_key — ПУБЛИЧНЫЙ ключ Turnstile, partners не false) — над кнопкой проверка
+  // Turnstile, заявка уходит в Edge-функцию partner-apply: она проверяет токен у Cloudflare
+  // (секрет — только в секретах сервера) и передаёт заявку дальше. Выключена — как раньше.
+  var CFG = "https://paikboidnrgthyxpwdrk.supabase.co/rest/v1/app_config?key=eq.captcha&select=value";
+  var EDGE = "https://paikboidnrgthyxpwdrk.supabase.co/functions/v1/partner-apply";
+  var TURNSTILE = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  var KEY_RE = /^[0-9A-Za-z_-]{10,100}$/;
   var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBhaWtib2lkbnJndGh5eHB3ZHJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0OTM2NDksImV4cCI6MjA5NjA2OTY0OX0.4RcHFtSg1lxytBEk4HrWaN_dtmshcTfVWd2VVf8LaO4";
   var LANG = "vi";
-  var MSG = {"sending": "Đang gửi…", "submit": "Gửi đăng ký", "errRate": "Gửi quá nhiều lần liên tiếp. Vui lòng thử lại sau hoặc viết tới partners@getavail.asia.", "errFail": "Không gửi được. Kiểm tra kết nối và thử lại — hoặc viết tới partners@getavail.asia.", "errOff": "Tạm dừng nhận đăng ký. Vui lòng viết tới partners@getavail.asia."};
+  var MSG = {"sending": "Đang gửi…", "submit": "Gửi đăng ký", "errRate": "Gửi quá nhiều lần liên tiếp. Vui lòng thử lại sau hoặc viết tới partners@getavail.asia.", "errFail": "Không gửi được. Kiểm tra kết nối và thử lại — hoặc viết tới partners@getavail.asia.", "errOff": "Tạm dừng nhận đăng ký. Vui lòng viết tới partners@getavail.asia.", "errCaptcha": "Vui lòng xác nhận bạn không phải là robot (ô kiểm tra phía trên nút) rồi gửi lại."};
   var started = Date.now();
   var form = document.getElementById("pform");
   var btn = document.getElementById("pSubmit");
   var formErr = document.getElementById("formErr");
+  var captcha = null; // {id, token} — проверка показана
+
+  function loadCaptcha() {
+    if (captcha) return;
+    fetch(CFG, { headers: { "apikey": ANON, "Authorization": "Bearer " + ANON } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        var v = rows && rows[0] && rows[0].value;
+        if (!v || v.enabled !== true || v.partners === false || typeof v.site_key !== "string") return;
+        var key = v.site_key.trim();
+        if (KEY_RE.test(key)) startCaptcha(key);
+      })
+      .catch(function () {});
+  }
+  function startCaptcha(key) {
+    if (captcha) return;
+    captcha = { id: null, token: "" };
+    var box = document.getElementById("pCaptcha");
+    box.hidden = false;
+    var s = document.createElement("script");
+    s.src = TURNSTILE;
+    s.async = true;
+    s.onload = function () {
+      try {
+        captcha.id = window.turnstile.render(box, {
+          sitekey: key, action: "partner_apply", theme: "dark",
+          language: LANG === "zh" ? "zh-cn" : LANG === "km" ? "auto" : LANG,
+          callback: function (t) { captcha.token = t || ""; formErr.hidden = true; },
+          "expired-callback": function () { captcha.token = ""; },
+          "error-callback": function () { captcha.token = ""; }
+        });
+      } catch (e) { /* не нарисовалась — сервер ответит captcha, человек увидит подсказку */ }
+    };
+    document.head.appendChild(s);
+  }
+  function resetCaptcha() {
+    if (!captcha) return;
+    captcha.token = "";
+    try { if (captcha.id !== null) window.turnstile.reset(captcha.id); } catch (e) {}
+  }
+  loadCaptcha();
 
   document.getElementById("langSel").addEventListener("change", function () {
     location.href = this.value;
@@ -306,13 +360,21 @@ footer a:hover{color:var(--fg)}
       phone: val("phone"), email: val("email") || null, link: val("link") || null,
       lang: LANG, source: source || null, hp: form.elements.hp.value || "", ms: Date.now() - started
     };
+    // Проверка «я не робот» показана — без неё не отправляем (токен одноразовый).
+    var token = captcha ? captcha.token : "";
+    if (captcha && !token) {
+      formErr.textContent = MSG.errCaptcha;
+      formErr.hidden = false;
+      return;
+    }
     btn.disabled = true;
     btn.textContent = MSG.sending;
-    fetch(API, {
+    fetch(captcha ? EDGE : API, {
       method: "POST",
       headers: { "Content-Type": "application/json", "apikey": ANON, "Authorization": "Bearer " + ANON },
-      body: JSON.stringify({ p_data: data })
+      body: JSON.stringify(captcha ? { p_data: data, captcha_token: token } : { p_data: data })
     }).then(function (r) {
+      resetCaptcha();
       if (!r.ok) throw new Error("http " + r.status);
       return r.json();
     }).then(function (res) {
@@ -328,11 +390,15 @@ footer a:hover{color:var(--fg)}
         mark(res.field, true);
         focusField(res.field);
       } else {
-        formErr.textContent = err === "rate_limited" ? MSG.errRate : err === "disabled" ? MSG.errOff : MSG.errFail;
+        // captcha — сервер ждёт проверку «я не робот» (включили, пока страница была открыта).
+        if (err === "captcha") loadCaptcha();
+        formErr.textContent = err === "rate_limited" ? MSG.errRate : err === "disabled" ? MSG.errOff
+          : err === "captcha" ? MSG.errCaptcha : MSG.errFail;
         formErr.hidden = false;
       }
       reset();
     }).catch(function () {
+      resetCaptcha();
       formErr.textContent = MSG.errFail;
       formErr.hidden = false;
       reset();

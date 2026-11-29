@@ -28,7 +28,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      # Аудит 28.11 (WEB-09): действие закреплено по SHA (v4.4.0); шаг «Сохранить
+      # изменения» пушит с сохранённым токеном checkout — persist-credentials не трогаем.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Собрать страницы из объявлений
         run: python3 seo/build_seo.py . ${{ inputs.ping_all && '--ping-all' || '--ping' }}
       - name: Сохранить изменения

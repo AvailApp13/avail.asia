@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- Проверка «я не робот» (Cloudflare Turnstile) для приложения Avail на
+     телефоне (безопасность 2.4, lib/core/captcha/captcha_view_io.dart).
+     Приложение открывает во встроенном окне
+       https://avail.asia/captcha/?k=<публичный ключ сайта>&lang=ru&action=login&theme=dark[&size=compact]
+     Страница рисует Turnstile и отдаёт токен приложению через
+     flutter_inappwebview.callHandler('availCaptcha', {type, token}).
+     Секретного ключа здесь нет и быть не может — только публичный.
+     Скрипты — отдельным файлом (CSP без встроенных скриптов), внешний —
+     только challenges.cloudflare.com. Не индексируется, без счётчиков.
+     Referrer — strict-origin: Cloudflare видит только «https://avail.asia/»
+     (сайт виджета), без пути и параметров; no-referrer мог бы сломать
+     сверку сайта у Turnstile. -->
+
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Avail</title>
+<style>
+html,body{margin:0;padding:0;height:100%;background:transparent;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:#888}
+#w{display:flex;align-items:center;justify-content:center;min-width:150px;min-height:65px}
+#msg{text-align:center;padding:0 8px}
+</style>
+<script src="captcha.js" defer></script>
+</head>
+<body>
+<div id="w"></div>
+<p id="msg" hidden></p>
+</body></html>
