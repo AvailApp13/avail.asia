@@ -111,124 +111,126 @@ UI = {
            "all": "Все районы", "prices": "Цены", "prices_title": "Цены на Пхукете — {month}",
            "prices_intro": "Сколько стоит аренда и покупка на Пхукете по районам: по объявлениям в Avail, обновляется каждую ночь. Цена — как указал хозяин: за сутки или за месяц.",
            "district": "Район", "count": "Объявлений", "range": "Цены", "rooms": "комн.", "sea": "м до моря",
-           "open": "Открыть в Avail", "write": "Написать хозяину — Avail переведёт на его язык",
-           "install": "Скачать Avail", "home": "Avail", "desc_city": "{cats} на Пхукете: {n} {offers} с фото и ценами. Пишите хозяевам на своём языке — Avail переведёт.",
-           "desc_list": "{title}. Фото, цены и описание. Пишите хозяину на своём языке — Avail переведёт.",
+           "open": "Открыть в Avail", "write": "Написать хозяину на своём языке",
+           "install": "Скачать Avail", "home": "Avail", "desc_city": "{cats} на Пхукете: {n} {offers} с фото и ценами. Пишите хозяевам на своём языке — в чате есть кнопка перевода.",
+           "desc_list": "{title}. Фото, цены и описание. Пишите хозяину на своём языке — в чате есть кнопка перевода.",
            "months": ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"]},
     "en": {"from": "from", "to": "to", "offers": ("offer", "offers", "offers"), "all": "All districts",
            "prices": "Prices", "prices_title": "Phuket prices — {month}",
            "prices_intro": "How much renting and buying costs in Phuket by district, based on Avail listings and updated every night. Prices are as the owner set them: per day or per month.",
            "district": "District", "count": "Listings", "range": "Prices", "rooms": "rooms", "sea": "m to the sea",
-           "open": "Open in Avail", "write": "Message the owner — Avail translates into their language",
-           "install": "Get Avail", "home": "Avail", "desc_city": "{cats} in Phuket: {n} {offers} with photos and prices. Message owners in your own language — Avail translates.",
-           "desc_list": "{title}. Photos, prices and descriptions. Message the owner in your own language — Avail translates.",
+           "open": "Open in Avail", "write": "Message the owner in your language",
+           "install": "Get Avail", "home": "Avail", "desc_city": "{cats} in Phuket: {n} {offers} with photos and prices. Message owners in your own language — the chat has a translate button.",
+           "desc_list": "{title}. Photos, prices and descriptions. Message the owner in your own language — the chat has a translate button.",
            "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]},
     "th": {"from": "เริ่มต้น", "to": "ถึง", "offers": ("รายการ", "รายการ", "รายการ"), "all": "ทุกพื้นที่",
            "prices": "ราคา", "prices_title": "ราคาในภูเก็ต — {month}",
            "prices_intro": "ค่าเช่าและราคาซื้อในภูเก็ตแยกตามพื้นที่ จากประกาศใน Avail อัปเดตทุกคืน ราคาตามที่เจ้าของระบุ: ต่อวันหรือต่อเดือน",
            "district": "พื้นที่", "count": "ประกาศ", "range": "ราคา", "rooms": "ห้อง", "sea": "ม. ถึงทะเล",
-           "open": "เปิดใน Avail", "write": "ทักเจ้าของ — Avail แปลเป็นภาษาของเขาให้",
-           "install": "ดาวน์โหลด Avail", "home": "Avail", "desc_city": "{cats} ในภูเก็ต: {n} {offers} พร้อมรูปและราคา ทักเจ้าของเป็นภาษาของคุณ — Avail แปลให้",
-           "desc_list": "{title} รูป ราคา และรายละเอียด ทักเจ้าของเป็นภาษาของคุณ — Avail แปลให้",
+           "open": "เปิดใน Avail", "write": "ทักเจ้าของเป็นภาษาของคุณ",
+           "install": "ดาวน์โหลด Avail", "home": "Avail", "desc_city": "{cats} ในภูเก็ต: {n} {offers} พร้อมรูปและราคา ทักเจ้าของเป็นภาษาของคุณ — ในแชทมีปุ่มแปล",
+           "desc_list": "{title} รูป ราคา และรายละเอียด ทักเจ้าของเป็นภาษาของคุณ — ในแชทมีปุ่มแปล",
            "months": ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"]},
     "zh": {"from": "起", "to": "至", "offers": ("条", "条", "条"), "all": "所有区域", "prices": "价格",
            "prices_title": "普吉岛价格 — {month}",
            "prices_intro": "普吉岛各区域的租房和购房价格，基于 Avail 上的信息，每晚更新。价格按房东填写：按天或按月。",
            "district": "区域", "count": "信息数", "range": "价格", "rooms": "室", "sea": "米到海边",
-           "open": "在 Avail 中打开", "write": "联系房东 — Avail 自动翻译成对方的语言",
-           "install": "下载 Avail", "home": "Avail", "desc_city": "普吉岛{cats}：{n} {offers}，附照片和价格。用您的语言联系房东 — Avail 自动翻译。",
-           "desc_list": "{title}。照片、价格和描述。用您的语言联系房东 — Avail 自动翻译。",
+           "open": "在 Avail 中打开", "write": "用您的语言联系房东",
+           "install": "下载 Avail", "home": "Avail", "desc_city": "普吉岛{cats}：{n} {offers}，附照片和价格。用您的语言联系房东 — 聊天中有翻译按钮。",
+           "desc_list": "{title}。照片、价格和描述。用您的语言联系房东 — 聊天中有翻译按钮。",
            "months": ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"]},
     "id": {"from": "mulai", "to": "hingga", "offers": ("penawaran", "penawaran", "penawaran"), "all": "Semua area",
            "prices": "Harga", "prices_title": "Harga di Phuket — {month}",
            "prices_intro": "Biaya sewa dan beli di Phuket per area, berdasarkan iklan di Avail dan diperbarui setiap malam. Harga sesuai yang ditulis pemilik: per hari atau per bulan.",
            "district": "Area", "count": "Iklan", "range": "Harga", "rooms": "kamar", "sea": "m ke laut",
-           "open": "Buka di Avail", "write": "Hubungi pemilik — Avail menerjemahkan ke bahasanya",
-           "install": "Unduh Avail", "home": "Avail", "desc_city": "{cats} di Phuket: {n} {offers} dengan foto dan harga. Hubungi pemilik dalam bahasa Anda — Avail menerjemahkan.",
-           "desc_list": "{title}. Foto, harga, dan deskripsi. Hubungi pemilik dalam bahasa Anda — Avail menerjemahkan.",
+           "open": "Buka di Avail", "write": "Hubungi pemilik dalam bahasa Anda",
+           "install": "Unduh Avail", "home": "Avail", "desc_city": "{cats} di Phuket: {n} {offers} dengan foto dan harga. Hubungi pemilik dalam bahasa Anda — di chat ada tombol terjemahan.",
+           "desc_list": "{title}. Foto, harga, dan deskripsi. Hubungi pemilik dalam bahasa Anda — di chat ada tombol terjemahan.",
            "months": ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]},
     "ms": {"from": "dari", "to": "hingga", "offers": ("tawaran", "tawaran", "tawaran"), "all": "Semua kawasan",
            "prices": "Harga", "prices_title": "Harga di Phuket — {month}",
            "prices_intro": "Kos sewa dan beli di Phuket mengikut kawasan, berdasarkan iklan di Avail dan dikemas kini setiap malam. Harga seperti yang ditetapkan pemilik: sehari atau sebulan.",
            "district": "Kawasan", "count": "Iklan", "range": "Harga", "rooms": "bilik", "sea": "m ke laut",
-           "open": "Buka dalam Avail", "write": "Hubungi pemilik — Avail menterjemah ke bahasanya",
-           "install": "Muat turun Avail", "home": "Avail", "desc_city": "{cats} di Phuket: {n} {offers} dengan foto dan harga. Hubungi pemilik dalam bahasa anda — Avail menterjemah.",
-           "desc_list": "{title}. Foto, harga dan penerangan. Hubungi pemilik dalam bahasa anda — Avail menterjemah.",
+           "open": "Buka dalam Avail", "write": "Hubungi pemilik dalam bahasa anda",
+           "install": "Muat turun Avail", "home": "Avail", "desc_city": "{cats} di Phuket: {n} {offers} dengan foto dan harga. Hubungi pemilik dalam bahasa anda — dalam sembang ada butang terjemah.",
+           "desc_list": "{title}. Foto, harga dan penerangan. Hubungi pemilik dalam bahasa anda — dalam sembang ada butang terjemah.",
            "months": ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"]},
     "vi": {"from": "từ", "to": "đến", "offers": ("tin đăng", "tin đăng", "tin đăng"), "all": "Tất cả khu vực",
            "prices": "Giá", "prices_title": "Giá ở Phuket — {month}",
            "prices_intro": "Giá thuê và mua ở Phuket theo khu vực, dựa trên tin đăng trên Avail, cập nhật mỗi đêm. Giá theo chủ nhà ghi: theo ngày hoặc theo tháng.",
            "district": "Khu vực", "count": "Tin đăng", "range": "Giá", "rooms": "phòng", "sea": "m đến biển",
-           "open": "Mở trong Avail", "write": "Nhắn chủ nhà — Avail dịch sang ngôn ngữ của họ",
-           "install": "Tải Avail", "home": "Avail", "desc_city": "{cats} ở Phuket: {n} {offers} có ảnh và giá. Nhắn chủ nhà bằng ngôn ngữ của bạn — Avail sẽ dịch.",
-           "desc_list": "{title}. Ảnh, giá và mô tả. Nhắn chủ nhà bằng ngôn ngữ của bạn — Avail sẽ dịch.",
+           "open": "Mở trong Avail", "write": "Nhắn chủ nhà bằng ngôn ngữ của bạn",
+           "install": "Tải Avail", "home": "Avail", "desc_city": "{cats} ở Phuket: {n} {offers} có ảnh và giá. Nhắn chủ nhà bằng ngôn ngữ của bạn — trong chat có nút dịch.",
+           "desc_list": "{title}. Ảnh, giá và mô tả. Nhắn chủ nhà bằng ngôn ngữ của bạn — trong chat có nút dịch.",
            "months": ["tháng 1", "tháng 2", "tháng 3", "tháng 4", "tháng 5", "tháng 6", "tháng 7", "tháng 8", "tháng 9", "tháng 10", "tháng 11", "tháng 12"]},
     "km": {"from": "ចាប់ពី", "to": "ដល់", "offers": ("ប្រកាស", "ប្រកាស", "ប្រកាស"), "all": "តំបន់ទាំងអស់",
            "prices": "តម្លៃ", "prices_title": "តម្លៃនៅភូកេត — {month}",
            "prices_intro": "តម្លៃជួល និងទិញនៅភូកេតតាមតំបន់ ផ្អែកលើប្រកាសក្នុង Avail ធ្វើបច្ចុប្បន្នភាពរៀងរាល់យប់។ តម្លៃតាមម្ចាស់កំណត់៖ ក្នុងមួយថ្ងៃ ឬក្នុងមួយខែ។",
            "district": "តំបន់", "count": "ប្រកាស", "range": "តម្លៃ", "rooms": "បន្ទប់", "sea": "ម ដល់សមុទ្រ",
-           "open": "បើកក្នុង Avail", "write": "ផ្ញើសារទៅម្ចាស់ — Avail បកប្រែជាភាសារបស់គេ",
-           "install": "ទាញយក Avail", "home": "Avail", "desc_city": "{cats} នៅភូកេត៖ {n} {offers} មានរូបភាព និងតម្លៃ។ ផ្ញើសារទៅម្ចាស់ជាភាសារបស់អ្នក — Avail បកប្រែ។",
-           "desc_list": "{title}។ រូបភាព តម្លៃ និងការពិពណ៌នា។ ផ្ញើសារទៅម្ចាស់ជាភាសារបស់អ្នក — Avail បកប្រែ។",
+           "open": "បើកក្នុង Avail", "write": "ផ្ញើសារទៅម្ចាស់ជាភាសារបស់អ្នក",
+           "install": "ទាញយក Avail", "home": "Avail", "desc_city": "{cats} នៅភូកេត៖ {n} {offers} មានរូបភាព និងតម្លៃ។ ផ្ញើសារទៅម្ចាស់ជាភាសារបស់អ្នក — ក្នុងការជជែកមានប៊ូតុងបកប្រែ។",
+           "desc_list": "{title}។ រូបភាព តម្លៃ និងការពិពណ៌នា។ ផ្ញើសារទៅម្ចាស់ជាភាសារបស់អ្នក — ក្នុងការជជែកមានប៊ូតុងបកប្រែ។",
            "months": ["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"]},
 }
 
 # Возможности Avail на 8 языках — заголовки и подписи заставки приложения
 # (lib/l10n/intl_*.arb, onboardTitle/onboardText; тексты проверены по словарям
 # 06.11.2026). Источник для llms.txt; меняются вместе с заставкой.
+# Пункт 2 (кнопка «Показать перевод» вместо «чат сам переведёт») исправлен
+# здесь 30.11.2026 (правка фактов); onboardText2 в приложении — со следующей сборкой.
 FEATURES = {
     "ru": [
         ("Объявление голосом", "Расскажите, что продаёте или сдаёте. ИИ сам заполнит поля"),
-        ("Тайский, русский, английский — неважно", "Чат сам переведёт каждое сообщение"),
+        ("Тайский, русский, английский — неважно", "В чате под сообщением на другом языке — кнопка «Показать перевод»"),
         ("Ищите голосом", "Как будто спрашиваете друга: „кондо у моря до 40 000“"),
         ("Размещение бесплатно", "Жильё, авто, услуги, вещи, электроника"),
         ("Прайс-лист → десятки объявлений", "Загрузите файл, ИИ создаст объявления сам"),
     ],
     "en": [
         ("List it by voice", "Tell us what you’re selling or renting out. AI fills in the fields for you"),
-        ("Thai, Russian, English — no problem", "The chat translates every message for you"),
+        ("Thai, Russian, English — no problem", "Chat messages in another language have a “Show translation” button"),
         ("Search by voice", "Like asking a friend: “condo by the sea under 40,000”"),
         ("Posting is free", "Housing, vehicles, services, goods, electronics"),
         ("Price list → dozens of listings", "Upload a file and AI creates the listings"),
     ],
     "th": [
         ("ลงประกาศด้วยเสียง", "บอกว่าคุณขายหรือให้เช่าอะไร AI กรอกข้อมูลให้เอง"),
-        ("ไทย รัสเซีย อังกฤษ — ภาษาไหนก็ได้", "แชทแปลทุกข้อความให้อัตโนมัติ"),
+        ("ไทย รัสเซีย อังกฤษ — ภาษาไหนก็ได้", "ใต้ข้อความในแชทที่เป็นภาษาอื่นมีปุ่ม “แสดงคำแปล”"),
         ("ค้นหาด้วยเสียง", "เหมือนถามเพื่อนว่า “คอนโดใกล้ทะเล ไม่เกิน 40,000”"),
         ("ลงประกาศฟรี", "ที่พัก รถ บริการ ของใช้ อิเล็กทรอนิกส์"),
         ("ตารางราคา → ประกาศหลายสิบรายการ", "อัปโหลดไฟล์ AI สร้างประกาศให้เอง"),
     ],
     "zh": [
         ("语音发布信息", "说出您要出售或出租的东西，AI 会自动填写各项内容"),
-        ("泰语、俄语、英语——都没问题", "聊天中的每条消息都会自动翻译"),
+        ("泰语、俄语、英语——都没问题", "聊天中其他语言的消息下方有“显示翻译”按钮"),
         ("语音搜索", "就像问朋友一样：“海边公寓，40,000 以内”"),
         ("免费发布", "住房、汽车、服务、物品、电子产品"),
         ("价格表 → 几十条信息", "上传文件，AI 自动生成信息"),
     ],
     "id": [
         ("Pasang iklan dengan suara", "Ceritakan apa yang Anda jual atau sewakan. AI langsung mengisi kolomnya"),
-        ("Bahasa Thai, Rusia, Inggris — tidak masalah", "Chat menerjemahkan setiap pesan secara otomatis"),
+        ("Bahasa Thai, Rusia, Inggris — tidak masalah", "Di bawah pesan chat berbahasa lain ada tombol “Tampilkan terjemahan”"),
         ("Cari dengan suara", "Seperti bertanya kepada teman: “kondo dekat laut di bawah 40.000”"),
         ("Pasang iklan gratis", "Hunian, kendaraan, layanan, barang, elektronik"),
         ("Daftar harga → puluhan iklan", "Unggah file, AI membuat iklannya sendiri"),
     ],
     "ms": [
         ("Siarkan iklan dengan suara", "Beritahu kami apa yang anda jual atau sewakan. AI akan mengisi butiran sendiri"),
-        ("Bahasa Thai, Rusia, Inggeris — tiada masalah", "Sembang menterjemah setiap mesej secara automatik"),
+        ("Bahasa Thai, Rusia, Inggeris — tiada masalah", "Mesej sembang dalam bahasa lain ada butang “Tunjukkan terjemahan”"),
         ("Cari dengan suara", "Seperti bertanya kepada kawan: “kondo tepi laut bawah 40,000”"),
         ("Siarkan iklan percuma", "Kediaman, kenderaan, perkhidmatan, barangan, elektronik"),
         ("Senarai harga → berpuluh-puluh iklan", "Muat naik fail, AI akan membuat iklan sendiri"),
     ],
     "vi": [
         ("Đăng tin bằng giọng nói", "Hãy nói bạn bán hoặc cho thuê gì. AI sẽ tự điền thông tin"),
-        ("Tiếng Thái, tiếng Nga, tiếng Anh — không thành vấn đề", "Khung chat tự dịch từng tin nhắn"),
+        ("Tiếng Thái, tiếng Nga, tiếng Anh — không thành vấn đề", "Tin nhắn chat bằng ngôn ngữ khác có nút “Hiển thị bản dịch”"),
         ("Tìm kiếm bằng giọng nói", "Như hỏi một người bạn: “căn hộ gần biển dưới 40.000”"),
         ("Đăng tin miễn phí", "Nhà ở, xe cộ, dịch vụ, đồ dùng, đồ điện tử"),
         ("Bảng giá → hàng chục tin đăng", "Tải tệp lên, AI tự tạo tin đăng"),
     ],
     "km": [
         ("ដាក់ការផ្សាយដោយសំឡេង", "ប្រាប់យើងថា អ្នកលក់ ឬដាក់ឱ្យជួលអ្វី។ AI នឹងបំពេញព័ត៌មានឱ្យដោយខ្លួនឯង"),
-        ("ភាសាថៃ រុស្ស៊ី អង់គ្លេស — ភាសាណាក៏បាន", "ការជជែកនឹងបកប្រែគ្រប់សារដោយស្វ័យប្រវត្តិ"),
+        ("ភាសាថៃ រុស្ស៊ី អង់គ្លេស — ភាសាណាក៏បាន", "ក្នុងការជជែក នៅក្រោមសារដែលសរសេរជាភាសាផ្សេង មានប៊ូតុង “បង្ហាញការបកប្រែ”"),
         ("ស្វែងរកដោយសំឡេង", "ដូចសួរមិត្តភក្តិ៖ “ខុនដូជិតសមុទ្រ ក្រោម 40,000”"),
         ("ដាក់ការផ្សាយដោយឥតគិតថ្លៃ", "លំនៅដ្ឋាន យានជំនិះ សេវាកម្ម ទំនិញ គ្រឿងអេឡិចត្រូនិក"),
         ("បញ្ជីតម្លៃ → ការផ្សាយរាប់សិប", "ផ្ទុកឯកសារឡើង AI នឹងបង្កើតការផ្សាយដោយខ្លួនឯង"),
@@ -241,7 +243,7 @@ FEATURES = {
 # каждую ночь из тех же объявлений, что и страницы сайта.
 LLMS_HEAD = """# Avail
 
-> Avail is an independent classifieds marketplace for Southeast Asia and Russia, launched in Phuket, Thailand. Its main idea: buy, sell and rent without a language barrier. Everyone writes in their own language, and AI translates. Posting a listing is free. The app is available on iPhone and Android and in the browser, in 8 languages: English, Thai, Russian, Chinese, Indonesian, Malay, Vietnamese and Khmer.
+> Avail is a classifieds app for living and travelling in Thailand and Southeast Asia: places to stay, scooters and cars, tours and excursions, items and services. We start with Phuket, Krabi and Samui. Its main idea: buy, sell and rent without a language barrier. Everyone writes in their own language: listing titles are translated into 8 languages automatically, descriptions are translated with the Translate button, and chat messages in another language have a Show translation button. Posting a listing is free. The app is available on iPhone and Android and in the browser, in 8 languages: English, Thai, Russian, Chinese, Vietnamese, Indonesian, Malay and Khmer.
 
 - Official website: https://avail.asia
 - Logo (app icon: a blue triangle with a pink edge and an eye): https://avail.asia/assets/img/logo.png
@@ -270,8 +272,9 @@ Avail is its own product, not a copy or a mix of other services, and it is not a
 
 ## What the app does
 
-- Chat with automatic translation: buyer and seller each write in their own language; every message is translated, and the original text can be shown.
-- Post a listing by voice: describe what you sell or rent out (about 1 minute), and AI fills in the listing fields.
+- Chat with a translation button: buyer and seller each write in their own language; under a message in another language there is a Show translation button. The translation appears when the reader taps it, and the original is always one tap away.
+- Listing titles are translated into 8 languages automatically; the description is translated with the Translate button on the listing page.
+- Post a listing by voice: describe what you sell or rent out in any of the 8 languages, and AI picks the category and fills in the listing fields; then you add photos.
 - Smart and voice search in plain words, like asking a friend: "condo by the sea under 40,000". AI picks out the price, area and type.
 - Bulk upload for agencies: upload a price list file (XLSX, CSV, JSON, XML or TXT) and AI turns it into draft listings with prices and photos.
 - In-app audio calls between buyer and seller. Video showing: at the buyer's request the seller shows the listing on live video; nothing is recorded.
@@ -294,7 +297,7 @@ Avail is its own product, not a copy or a mix of other services, and it is not a
 
 - Is Avail free? Yes. Downloading the app and posting listings are free. Only optional promotion of a listing is paid.
 - Where does Avail work? Live now in Phuket, Thailand; listings can also be posted in Vietnam, Indonesia, Malaysia, Cambodia and Russia.
-- Can I contact a seller who speaks another language? Yes. Write in your own language; the chat translates every message for both sides.
+- Can I contact a seller who speaks another language? Yes. Write in your own language; chat messages in another language have a Show translation button, so each side taps it to read the other's messages in their own language.
 - How do I rent a condo or a villa in Phuket with Avail? Open the app, choose Real estate or simply say what you need, and message the owner in the app.
 - How do I post many listings at once? Use bulk upload: send a price list file and AI creates draft listings for review.
 - Does Avail show the sellers' phone numbers or emails on the web? No. Contact goes through the app.
@@ -542,10 +545,22 @@ def tr(a: dict, field: str, lang: str) -> str:
 
 def ad_langs(a: dict) -> list:
     """Языки, на которых у объявления есть своя страница: язык оригинала и
-    те, на которые переведено название (без перевода страница была бы копией)."""
+    те, на которые переведено название (без перевода страница была бы копией),
+    если при этом описания нет или оно тоже переведено. Иначе страница вышла
+    бы смешанной: название по-тайски, описание на языке оригинала (tr()
+    подставляет оригинал). Перевод, равный оригиналу, — не перевод."""
     src = src_lang(a)
     orig = (a.get("name") or "").strip()
-    return [l for l in LANGS if l == src or tr_only(a, "name", l) not in ("", orig)]
+    desc = (a.get("description") or "").strip()
+
+    def ok(l):
+        if l == src:
+            return True
+        if tr_only(a, "name", l) in ("", orig):
+            return False
+        return not desc or tr_only(a, "description", l) not in ("", desc)
+
+    return [l for l in LANGS if ok(l)]
 
 
 def ad_path(a: dict, lang: str) -> str:
@@ -602,6 +617,27 @@ def plural(lang: str, n: int) -> str:
     if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
         return few
     return many
+
+
+# Заголовок страницы (<title>, og:title): длиннее поисковик обрезает.
+TITLE_MAX = 65
+
+
+def fit_title(*variants: str) -> str:
+    """Первый вариант заголовка не длиннее TITLE_MAX (самый полный — первым);
+    если не влез ни один — последний, самый короткий."""
+    for t in variants:
+        if len(t) <= TITLE_MAX:
+            return t
+    return variants[-1]
+
+
+def city_title(cname: str, cats: list, lang: str) -> str:
+    """«Пхукет: Аренда квартир, Аренда байков · Avail» — два самых больших
+    раздела (cats отсортированы по числу объявлений); все разделы — в
+    описании страницы. В китайском — «：» и «、»."""
+    sep, join = ("：", "、") if lang == "zh" else (": ", ", ")
+    return f"{cname}{sep}{join.join(CATS.get(c, GENERIC_CAT)[lang] for c in cats[:2])} · Avail"
 
 
 # Срок цены (specifications.pricePeriod) → код единицы UN/CEFACT для разметки.
@@ -896,7 +932,7 @@ def build(out: str, ads: list, now: datetime.datetime, local: dict = None) -> di
                 f'{sum(len(v) for k, v in groups.items() if k[0] == city and k[1] == c)}</a>' for c in cats)
             chips += f'<a class="chip" href="{base}prices/">{esc(u["prices"])}</a>'
             cat_names = ", ".join(CATS.get(c, GENERIC_CAT)[lang] for c in cats)
-            title = f"{cname} — {cat_names} · Avail"
+            title = city_title(cname, cats, lang)
             desc = u["desc_city"].format(cats=cat_names, n=len(city_ads), offers=plural(lang, len(city_ads)))
             trail = [home, (cname, base)]
             body = (header(lang, alts) + crumbs_html(trail) + f"<h1>{esc(cname)}</h1><p class='lead'>{esc(desc)}</p>"
@@ -919,8 +955,11 @@ def build(out: str, ads: list, now: datetime.datetime, local: dict = None) -> di
                 prices = [p for p, _ in (price_of(a) for a in c_ads) if p]
                 pmin = (money(mps[0], "THB") + PER["month"][lang] if mps
                         else money(min(prices), "THB") if prices else "")
-                title = f"{clabel} — {cname}: {len(c_ads)} {plural(lang, len(c_ads))}" + (f" {u['from']} {pmin}" if pmin else "")
-                desc = u["desc_list"].format(title=title)
+                short = f"{clabel} — {cname}: {len(c_ads)} {plural(lang, len(c_ads))}"
+                full = short + (f" {u['from']} {pmin}" if pmin else "")
+                # Длинный заголовок — без «от {цена}»; в описании — полностью.
+                title = fit_title(full, short)
+                desc = u["desc_list"].format(title=full)
                 trail = [home, (cname, base), (clabel, cpath)]
                 chips = (f'<span class="chip"><b>{esc(u["all"])}</b></span>' + "".join(
                     f'<a class="chip" href="{cpath}{slug(d)}/">{esc(district_name(d, lang))} · {len(groups[(city, c, d)])}</a>'
@@ -943,9 +982,11 @@ def build(out: str, ads: list, now: datetime.datetime, local: dict = None) -> di
                     ps = [p for p, _ in (price_of(a) for a in d_ads) if p]
                     dmin = (money(mps[0], "THB") + PER["month"][lang] if mps
                             else money(min(ps), "THB") if ps else "")
-                    title = (f"{clabel} — {dname}, {cname}: {len(d_ads)} {plural(lang, len(d_ads))}"
-                             + (f" {u['from']} {dmin}" if dmin else ""))
-                    desc = u["desc_list"].format(title=title)
+                    count = f"{len(d_ads)} {plural(lang, len(d_ads))}"
+                    full = f"{clabel} — {dname}, {cname}: {count}" + (f" {u['from']} {dmin}" if dmin else "")
+                    # Длинный заголовок — без «от {цена}», затем и без города.
+                    title = fit_title(full, f"{clabel} — {dname}, {cname}: {count}", f"{clabel} — {dname}: {count}")
+                    desc = u["desc_list"].format(title=full)
                     trail = [home, (cname, base), (clabel, cpath), (dname, dpath)]
                     others = "".join(
                         f'<a class="chip" href="{cpath}{slug(x)}/">{esc(district_name(x, lang))} · {len(groups[(city, c, x)])}</a>'
@@ -1106,21 +1147,21 @@ _SELLER_META = (
 # · Пхукет»); проверяет build_seo_test.py.
 SELLER_UI = {
     "ru": {"listings": ("объявление", "объявления", "объявлений"), "title": "{n} {listings} на Avail",
-           "desc": "{what}. Пишите продавцу на своём языке — Avail переведёт."},
+           "desc": "{what}. Пишите продавцу на своём языке — в чате есть кнопка перевода."},
     "en": {"listings": ("listing", "listings"), "title": "{n} {listings} on Avail",
-           "desc": "{what}. Message the seller in your own language — Avail translates."},
+           "desc": "{what}. Message the seller in your own language — the chat has a translate button."},
     "th": {"listings": ("ประกาศ",), "title": "{n} {listings}บน Avail",
-           "desc": "{what} ทักผู้ขายเป็นภาษาของคุณ — Avail แปลให้"},
+           "desc": "{what} ทักผู้ขายเป็นภาษาของคุณ — ในแชทมีปุ่มแปล"},
     "zh": {"listings": ("条信息",), "title": "Avail 上的 {n} {listings}",
-           "desc": "{what}。用您的语言联系卖家 — Avail 自动翻译。"},
+           "desc": "{what}。用您的语言联系卖家 — 聊天中有翻译按钮。"},
     "id": {"listings": ("iklan",), "title": "{n} {listings} di Avail",
-           "desc": "{what}. Kirim pesan ke penjual dalam bahasa Anda — Avail menerjemahkan."},
+           "desc": "{what}. Kirim pesan ke penjual dalam bahasa Anda — di chat ada tombol terjemahan."},
     "ms": {"listings": ("iklan",), "title": "{n} {listings} di Avail",
-           "desc": "{what}. Hantar mesej kepada penjual dalam bahasa anda — Avail menterjemah."},
+           "desc": "{what}. Hantar mesej kepada penjual dalam bahasa anda — dalam sembang ada butang terjemah."},
     "vi": {"listings": ("tin đăng",), "title": "{n} {listings} trên Avail",
-           "desc": "{what}. Nhắn người bán bằng ngôn ngữ của bạn — Avail sẽ dịch."},
+           "desc": "{what}. Nhắn người bán bằng ngôn ngữ của bạn — trong chat có nút dịch."},
     "km": {"listings": ("ប្រកាស",), "title": "{n} {listings} នៅលើ Avail",
-           "desc": "{what}។ ផ្ញើសារទៅអ្នកលក់ជាភាសារបស់អ្នក — Avail បកប្រែ។"},
+           "desc": "{what}។ ផ្ញើសារទៅអ្នកលក់ជាភាសារបស់អ្នក — ក្នុងការជជែកមានប៊ូតុងបកប្រែ។"},
 }
 # Фото превью — только из своего хранилища объявлений: own_photo() (STG-3).
 
