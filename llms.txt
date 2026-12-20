@@ -133,7 +133,7 @@ Apartments for rent, Apartments for sale, Scooter and bike rental, Personal item
 
 ### 中文 (zh)
 
-普吉岛公寓出租, 公寓出售, 摩托车租赁, 个人物品, 电子产品：101 条，附照片和价格。用您的语言联系房东 — 聊天中有翻译按钮。
+普吉岛公寓出租, 公寓出售, 摩托车租赁, 个人物品, 电子产品：101 条，附照片和价格。用您的语言联系发布人 — 聊天中有翻译按钮。
 
 - 语音发布信息: 说出您要出售或出租的东西，AI 会自动填写各项内容
 - 泰语、俄语、英语——都没问题: 聊天中其他语言的消息下方有“显示翻译”按钮
@@ -190,7 +190,7 @@ Sewa apartmen, Apartmen untuk dijual, Sewa motosikal, Barang peribadi, Elektroni
 
 ### Tiếng Việt (vi)
 
-Cho thuê căn hộ, Bán căn hộ, Thuê xe máy, Đồ dùng cá nhân, Hàng điện tử ở Phuket: 101 tin đăng có ảnh và giá. Nhắn chủ nhà bằng ngôn ngữ của bạn — trong chat có nút dịch.
+Cho thuê căn hộ, Bán căn hộ, Thuê xe máy, Đồ dùng cá nhân, Hàng điện tử ở Phuket: 101 tin đăng có ảnh và giá. Nhắn người đăng tin bằng ngôn ngữ của bạn — trong chat có nút dịch.
 
 - Đăng tin bằng giọng nói: Hãy nói bạn bán hoặc cho thuê gì. AI sẽ tự điền thông tin
 - Tiếng Thái, tiếng Nga, tiếng Anh — không thành vấn đề: Tin nhắn chat bằng ngôn ngữ khác có nút “Hiển thị bản dịch”
