@@ -42,6 +42,7 @@ import math
 import os
 import re
 import sys
+import unicodedata
 import urllib.request
 
 SUPA = "https://paikboidnrgthyxpwdrk.supabase.co"
@@ -105,6 +106,27 @@ CATS = {
 }
 GENERIC_CAT = {"ru": "Объявления", "en": "Listings", "th": "ประกาศ", "zh": "信息", "id": "Iklan",
                "ms": "Iklan", "vi": "Tin đăng", "km": "ប្រកាស"}
+
+# Разделы без своего названия в CATS — по коду раздела объявления (category); названия — как в
+# приложении (lib/l10n/intl_*.arb: personalItems, electronics, services, package). Раньше все они
+# назывались «Объявления», и заголовки разных разделов совпадали (20.12.2026).
+SECTIONS = {
+    "things": {"ru": "Личные вещи", "en": "Personal items", "th": "สิ่งของส่วนตัว", "zh": "个人物品",
+               "id": "Barang pribadi", "ms": "Barang peribadi", "vi": "Đồ dùng cá nhân", "km": "របស់ផ្ទាល់ខ្លួន"},
+    "electronics": {"ru": "Электроника", "en": "Electronics", "th": "อิเล็กทรอนิกส์", "zh": "电子产品",
+                    "id": "Elektronik", "ms": "Elektronik", "vi": "Hàng điện tử", "km": "អេឡិចត្រូនិក"},
+    "services": {"ru": "Услуги", "en": "Services", "th": "บริการ", "zh": "服务",
+                 "id": "Layanan", "ms": "Perkhidmatan", "vi": "Dịch vụ", "km": "សេវាកម្ម"},
+    "package": {"ru": "Посылки", "en": "Parcels", "th": "พัสดุ", "zh": "包裹",
+                "id": "Paket", "ms": "Bungkusan", "vi": "Bưu phẩm", "km": "កញ្ចប់"},
+}
+
+
+def cat_label(c: str) -> dict:
+    """Название раздела на 8 языках: CATS, иначе по коду раздела (SECTIONS), иначе «Объявления»."""
+    if c in CATS:
+        return CATS[c]
+    return SECTIONS.get(c.split("-", 1)[0], GENERIC_CAT)
 
 UI = {
     "ru": {"from": "от", "to": "до", "offers": ("предложение", "предложения", "предложений"),
@@ -331,7 +353,7 @@ def llms_txt(groups: dict, now: datetime.datetime) -> str:
             # Без диапазона цен: в одном разделе цены за сутки и за месяц
             # вперемешку — ИИ понял бы их неверно (подробно — страница цен).
             xs = [a for k in keys if k[1] == c for a in groups[k]]
-            return (f"- [{CATS.get(c, GENERIC_CAT)[lang]} — {city_name(city, lang)}]"
+            return (f"- [{cat_label(c)[lang]} — {city_name(city, lang)}]"
                     f"({ORIGIN}/{lang}/{cs}/{c}/): {len(xs)} {plural(lang, len(xs))}")
 
         live.append(f"### {city_name(city, 'en')}: {total} {plural('en', total)}\n")
@@ -346,7 +368,7 @@ def llms_txt(groups: dict, now: datetime.datetime) -> str:
                     f"({ORIGIN}/en/{cs}/prices/): {UI['en']['prices_intro']}\n")
         for lang in LANGS:
             u = UI[lang]
-            cat_names = ", ".join(CATS.get(c, GENERIC_CAT)[lang] for c in cats)
+            cat_names = ", ".join(cat_label(c)[lang] for c in cats)
             part = [f"### {LANG_NAMES[lang]} ({lang})\n",
                     u["desc_city"].format(cats=cat_names, n=total, offers=plural(lang, total)) + "\n"]
             part += [f"- {h}: {s}" for h, s in FEATURES[lang]]
@@ -371,7 +393,7 @@ def llms_txt(groups: dict, now: datetime.datetime) -> str:
 
 FIELDS = ("id,owner_id,name,description,translations_name,translations_description,price,currency,"
           "shown_price,shown_currency,photo,city,district,category,subcategory,item_type,"
-          "specifications,source_lang,created_at,updated_at")
+          "specifications,source_lang,created_at,updated_at,first_published_at")
 # Профиль продавца для превью /s/<id>/: только id — есть ли такой продавец.
 # Имя, аватар и город профиля сюда НЕ берём: превью ложится в открытый
 # репозиторий сайта (решение владельца 29.11, вариант 3).
@@ -619,8 +641,9 @@ def plural(lang: str, n: int) -> str:
     return many
 
 
-# Заголовок страницы (<title>, og:title): длиннее поисковик обрезает.
-TITLE_MAX = 65
+# Заголовок страницы (<title>, og:title): длиннее поисковик обрезает. 60 — правило
+# docs/claude/README.md («до ~60 знаков и уникален в своём языке», владелец 20.12.2026).
+TITLE_MAX = 60
 
 
 def fit_title(*variants: str) -> str:
@@ -632,12 +655,78 @@ def fit_title(*variants: str) -> str:
     return variants[-1]
 
 
+def _glued(ch: str) -> bool:
+    """Знак, который нельзя отрывать от предыдущего: тайские/кхмерские надстрочные (категория M),
+    склейка эмодзи (ZWJ), кхмерский коенг, вариант эмодзи, вторая половина флага."""
+    return (unicodedata.category(ch)[0] == "M" or ch in "\u200d\u17d2\ufe0f"
+            or "\U0001F1E6" <= ch <= "\U0001F1FF")
+
+
+def clip(s: str, n: int) -> str:
+    """Не длиннее n знаков: обрезаем по слову и ставим «…» (не посреди составного знака)."""
+    s = " ".join(s.split())
+    if len(s) <= n:
+        return s
+    k = max(n - 1, 1)
+    while k > 0 and (_glued(s[k]) or s[k - 1] in "\u200d\u17d2"):
+        k -= 1
+    cut = s[:k]
+    sp = cut.rfind(" ")
+    if sp >= n // 2:
+        cut = cut[:sp]
+    return cut.rstrip(" ,.;:—–-|·/") + "…"
+
+
+def uniq_title(t: str, seen: set) -> str:
+    """Заголовок, которого ещё нет в seen (заголовки одного языка); повтор — «· 2», «· 3»…
+    (обрезая начало, чтобы остаться в TITLE_MAX). Найденный заголовок добавляется в seen."""
+    t = clip(t, TITLE_MAX)
+    x, n = t, 2
+    while x in seen:
+        tail = f" · {n}"
+        x = clip(t, TITLE_MAX - len(tail)) + tail
+        n += 1
+    seen.add(x)
+    return x
+
+
+def ad_title(name: str, pt: str, clabel: str, dname: str, cname: str, note: str = "", n: int = 0) -> str:
+    """«Title Residence — 13 000 ฿/мес · Аренда квартир, Най Янг, Пхукет», не длиннее
+    TITLE_MAX: сначала убираем город, потом район, потом раздел, потом сокращаем название.
+    note — уточнение для одинаковых объявлений («2 комн.»), n — номер повтора («· 2»): оба
+    идут после цены, цена не режется."""
+    name = " ".join(name.split())
+    end = f" · {n}" if n else ""
+    head = " · ".join(x for x in (" — ".join(x for x in (name, pt) if x), note) if x)
+    for tail in (", ".join(x for x in (clabel, dname, cname) if x),
+                 ", ".join(x for x in (clabel, dname or cname) if x), clabel, ""):
+        t = " · ".join(x for x in (head, tail) if x) + end
+        if len(t) <= TITLE_MAX:
+            return t
+    suffix = (f" — {pt}" if pt else "") + (f" · {note}" if note else "") + end
+    t = (clip(name, TITLE_MAX - len(suffix)) if name else "") + suffix
+    t = t[3:] if t.startswith(" — ") else t
+    return t if len(t) <= TITLE_MAX else clip(t, TITLE_MAX)
+
+
+def zh_marks(lang: str) -> tuple:
+    """Двоеточие и запятая заголовка: в китайском — «：» и «，»."""
+    return ("：", "，") if lang == "zh" else (": ", ", ")
+
+
+def from_price(lang: str, price: str) -> str:
+    """«от 13 000 ฿/мес» в конце заголовка; по-китайски «起» после цены: «，13 000 ฿/月起»."""
+    return f"，{price}起" if lang == "zh" else f" {UI[lang]['from']} {price}"
+
+
 def city_title(cname: str, cats: list, lang: str) -> str:
     """«Пхукет: Аренда квартир, Аренда байков · Avail» — два самых больших
     раздела (cats отсортированы по числу объявлений); все разделы — в
-    описании страницы. В китайском — «：» и «、»."""
+    описании страницы. В китайском — «：» и «、». Длинный — с одним разделом."""
     sep, join = ("：", "、") if lang == "zh" else (": ", ", ")
-    return f"{cname}{sep}{join.join(CATS.get(c, GENERIC_CAT)[lang] for c in cats[:2])} · Avail"
+    two = f"{cname}{sep}{join.join(cat_label(c)[lang] for c in cats[:2])} · Avail"
+    one = f"{cname}{sep}{cat_label(cats[0])[lang]} · Avail" if cats else two
+    return fit_title(two, one, f"{cname} · Avail")
 
 
 # Срок цены (specifications.pricePeriod) → код единицы UN/CEFACT для разметки.
@@ -911,6 +1000,8 @@ def build(out: str, ads: list, now: datetime.datetime, local: dict = None) -> di
         return [p for p in (main_photo(a) for a in xs) if p][:n]
 
     month = now.month - 1
+    # Заголовки страниц разделов и районов — без повторов в своём языке (README: «уникален»).
+    seen_sec = {l: set() for l in LANGS}
     for city, cinfo in CITIES.items():
         cs = cinfo["slug"]
         city_ads = [a for (c, _, _), xs in groups.items() if c == city for a in xs]
@@ -928,10 +1019,10 @@ def build(out: str, ads: list, now: datetime.datetime, local: dict = None) -> di
             # Город
             alts = {l: f"/{l}/{cs}/" for l in LANGS}
             chips = "".join(
-                f'<a class="chip" href="{base}{c}/">{esc(CATS.get(c, GENERIC_CAT)[lang])} · '
+                f'<a class="chip" href="{base}{c}/">{esc(cat_label(c)[lang])} · '
                 f'{sum(len(v) for k, v in groups.items() if k[0] == city and k[1] == c)}</a>' for c in cats)
             chips += f'<a class="chip" href="{base}prices/">{esc(u["prices"])}</a>'
-            cat_names = ", ".join(CATS.get(c, GENERIC_CAT)[lang] for c in cats)
+            cat_names = ", ".join(cat_label(c)[lang] for c in cats)
             title = city_title(cname, cats, lang)
             desc = u["desc_city"].format(cats=cat_names, n=len(city_ads), offers=plural(lang, len(city_ads)))
             trail = [home, (cname, base)]
@@ -946,7 +1037,7 @@ def build(out: str, ads: list, now: datetime.datetime, local: dict = None) -> di
             page_mod[base] = mod_date(city_ads)
             # Раздел и районы
             for c in cats:
-                clabel = CATS.get(c, GENERIC_CAT)[lang]
+                clabel = cat_label(c)[lang]
                 cpath = f"{base}{c}/"
                 c_ads = [a for k, v in groups.items() if k[0] == city and k[1] == c for a in v]
                 dists = sorted({k[2] for k in groups if k[0] == city and k[1] == c and k[2]},
@@ -955,10 +1046,11 @@ def build(out: str, ads: list, now: datetime.datetime, local: dict = None) -> di
                 prices = [p for p, _ in (price_of(a) for a in c_ads) if p]
                 pmin = (money(mps[0], "THB") + PER["month"][lang] if mps
                         else money(min(prices), "THB") if prices else "")
-                short = f"{clabel} — {cname}: {len(c_ads)} {plural(lang, len(c_ads))}"
-                full = short + (f" {u['from']} {pmin}" if pmin else "")
+                colon, comma = zh_marks(lang)
+                short = f"{clabel} — {cname}{colon}{len(c_ads)} {plural(lang, len(c_ads))}"
+                full = short + (from_price(lang, pmin) if pmin else "")
                 # Длинный заголовок — без «от {цена}»; в описании — полностью.
-                title = fit_title(full, short)
+                title = uniq_title(fit_title(full, short), seen_sec[lang])
                 desc = u["desc_list"].format(title=full)
                 trail = [home, (cname, base), (clabel, cpath)]
                 chips = (f'<span class="chip"><b>{esc(u["all"])}</b></span>' + "".join(
@@ -983,9 +1075,10 @@ def build(out: str, ads: list, now: datetime.datetime, local: dict = None) -> di
                     dmin = (money(mps[0], "THB") + PER["month"][lang] if mps
                             else money(min(ps), "THB") if ps else "")
                     count = f"{len(d_ads)} {plural(lang, len(d_ads))}"
-                    full = f"{clabel} — {dname}, {cname}: {count}" + (f" {u['from']} {dmin}" if dmin else "")
+                    full = f"{clabel} — {dname}{comma}{cname}{colon}{count}" + (from_price(lang, dmin) if dmin else "")
                     # Длинный заголовок — без «от {цена}», затем и без города.
-                    title = fit_title(full, f"{clabel} — {dname}, {cname}: {count}", f"{clabel} — {dname}: {count}")
+                    title = uniq_title(fit_title(full, f"{clabel} — {dname}{comma}{cname}{colon}{count}",
+                                                 f"{clabel} — {dname}{colon}{count}"), seen_sec[lang])
                     desc = u["desc_list"].format(title=full)
                     trail = [home, (cname, base), (clabel, cpath), (dname, dpath)]
                     others = "".join(
@@ -1012,7 +1105,7 @@ def build(out: str, ads: list, now: datetime.datetime, local: dict = None) -> di
                     if not ps:
                         continue
                     rng = money(ps[0], "THB") + (f" — {money(ps[-1], 'THB')}" if ps[-1] != ps[0] else "")
-                    rows += (f'<tr><td><a href="{base}{c}/">{esc(CATS.get(c, GENERIC_CAT)[lang])}</a></td>'
+                    rows += (f'<tr><td><a href="{base}{c}/">{esc(cat_label(c)[lang])}</a></td>'
                              f'<td><a href="{base}{c}/{slug(d)}/">{esc(district_name(d, lang))}</a></td>'
                              f"<td>{len(groups[(city, c, d)])}</td><td>{esc(rng)}</td></tr>")
             trail = [home, (cname, base), (u["prices"], ppath)]
@@ -1024,6 +1117,31 @@ def build(out: str, ads: list, now: datetime.datetime, local: dict = None) -> di
                             alternates={l: f"/{l}/{cs}/prices/" for l in LANGS}, ld=[crumbs_ld(trail)]))
             urls.append(ppath)
             page_mod[ppath] = mod_date(city_ads)
+
+    # Заголовки страниц объявлений — заранее, от старых объявлений к новым: старое сохраняет свой
+    # заголовок, у нового с таким же — уточнение (комнаты/площадь) или «· 2» (20.12.2026).
+    ad_titles, seen_ad = {}, {l: set() for l in LANGS}
+    for a in sorted(ads, key=lambda a: (str(a.get("first_published_at") or a.get("created_at") or ""),
+                                        str(a.get("id") or ""))):
+        city = a.get("city") or ""
+        if city not in CITIES:
+            continue
+        district = known_district(a.get("district"))
+        for lang in ad_langs(a):
+            name, cname = tr(a, "name", lang), city_name(city, lang)
+            dname = district_name(district, lang) if district else ""
+            clabel, pt = cat_label(a["_cat"])[lang], price_text(a, lang)
+            note = ""
+            t = ad_title(name, pt, clabel, dname, cname)
+            if t in seen_ad[lang]:
+                note = clip(specs_line(a, lang).split(" · ")[0], 16)
+                t = ad_title(name, pt, clabel, dname, cname, note)
+            k = 2
+            while t in seen_ad[lang]:
+                t = ad_title(name, pt, clabel, dname, cname, note, k)
+                k += 1
+            seen_ad[lang].add(t)
+            ad_titles[(a["id"], lang)] = t
 
     # Страница каждого объявления — на языке оригинала (/a/<id>/) и на
     # каждом языке перевода (/<язык>/a/<id>/), связаны hreflang.
@@ -1045,12 +1163,11 @@ def build(out: str, ads: list, now: datetime.datetime, local: dict = None) -> di
             text = tr(a, "description", lang)
             cname = city_name(city, lang)
             dname = district_name(district, lang) if district else ""
-            clabel = CATS.get(a["_cat"], GENERIC_CAT)[lang]
+            clabel = cat_label(a["_cat"])[lang]
             place = ", ".join(x for x in (dname, cname) if x)
             pt = price_text(a, lang)
-            # «Title Residence — 13 000 ฿/мес · Аренда квартир, Най Янг, Пхукет»
-            title = " · ".join(x for x in (f"{name} — {pt}" if pt else name,
-                                           ", ".join(x for x in (clabel, place) if x)) if x)
+            # «Title Residence — 13 000 ฿/мес · Аренда квартир, Най Янг, Пхукет» (≤ TITLE_MAX, без повторов)
+            title = ad_titles.get((a["id"], lang)) or uniq_title(ad_title(name, pt, clabel, dname, cname), seen_ad[lang])
             desc = " · ".join(x for x in (clabel, place, specs_line(a, lang), text[:150]) if x)
             trail = [(u["home"], "/"), (cname, f"/{lang}/{cs}/"), (clabel, f"/{lang}/{cs}/{a['_cat']}/")]
             if district:
@@ -1256,7 +1373,7 @@ def seller_preview(oid: str, xs: list, local: dict, cities: dict) -> dict:
     if cname:
         title += " · " + cname
     cat, cat_n = _most([cat_slug(a) for a in xs])
-    label = CATS[cat][lang] if cat in CATS and cat_n * 2 >= n else GENERIC_CAT[lang]
+    label = cat_label(cat)[lang] if cat_n * 2 >= n else GENERIC_CAT[lang]
     dist, dist_n = _most([known_district(a.get("district")) for a in xs
                           if city in CITIES and str(a.get("city") or "").strip() == city])
     place = ", ".join(x for x in ((district_name(dist, lang) if dist and dist_n * 2 >= n else ""), cname) if x)

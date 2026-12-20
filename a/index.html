@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Avail — listing</title>
+<!-- Запасная страница /a/?id=… (ссылки «Поделиться», новые объявления до ночной сборки): у объявлений
+     городов из CITIES (site/seo/build_seo.py, сейчас Пхукет) есть своя страница /a/<id>/ для поиска;
+     эту в поиск не берём, чтобы не было дублей. -->
+<meta name="robots" content="noindex">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="A listing on Avail: photos, price, description. Message the seller in your own language — the chat has a translate button.">
 <meta name="theme-color" content="#141218">
