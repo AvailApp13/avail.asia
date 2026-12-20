@@ -59,7 +59,7 @@ Avail is its own product, not a copy or a mix of other services, and it is not a
 - How do I post many listings at once? Use bulk upload: send a price list file and AI creates draft listings for review.
 - Does Avail show the sellers' phone numbers or emails on the web? No. Contact goes through the app.
 
-## Listings right now (updated 2026-12-20)
+## Listings right now (updated 2026-12-21)
 
 ### Phuket: 101 offers
 
@@ -68,15 +68,15 @@ Avail is its own product, not a copy or a mix of other services, and it is not a
 - [Apartments for sale — Phuket](https://avail.asia/en/phuket/apartments-sale/): 18 offers
   - [Rawai](https://avail.asia/en/phuket/apartments-sale/rawai/) (16), [Surin](https://avail.asia/en/phuket/apartments-sale/surin/) (1)
 - [Scooter and bike rental — Phuket](https://avail.asia/en/phuket/bikes-rent/): 5 offers
-- [Listings — Phuket](https://avail.asia/en/phuket/things--sale/): 4 offers
-- [Listings — Phuket](https://avail.asia/en/phuket/electronics--sale/): 3 offers
+- [Personal items — Phuket](https://avail.asia/en/phuket/things--sale/): 4 offers
+- [Electronics — Phuket](https://avail.asia/en/phuket/electronics--sale/): 3 offers
 - [Phuket prices — December 2026](https://avail.asia/en/phuket/prices/): How much renting and buying costs in Phuket by district, based on Avail listings and updated every night. Prices are as the owner set them: per day or per month.
 
 ## Avail in every app language
 
 ### Русский (ru)
 
-Аренда квартир, Продажа квартир, Аренда байков, Объявления, Объявления на Пхукете: 101 предложение с фото и ценами. Пишите хозяевам на своём языке — в чате есть кнопка перевода.
+Аренда квартир, Продажа квартир, Аренда байков, Личные вещи, Электроника на Пхукете: 101 предложение с фото и ценами. Пишите хозяевам на своём языке — в чате есть кнопка перевода.
 
 - Объявление голосом: Расскажите, что продаёте или сдаёте. ИИ сам заполнит поля
 - Тайский, русский, английский — неважно: В чате под сообщением на другом языке — кнопка «Показать перевод»
@@ -88,14 +88,14 @@ Avail is its own product, not a copy or a mix of other services, and it is not a
 - [Аренда квартир — Пхукет](https://avail.asia/ru/phuket/apartments-rent/): 71 предложение
 - [Продажа квартир — Пхукет](https://avail.asia/ru/phuket/apartments-sale/): 18 предложений
 - [Аренда байков — Пхукет](https://avail.asia/ru/phuket/bikes-rent/): 5 предложений
-- [Объявления — Пхукет](https://avail.asia/ru/phuket/things--sale/): 4 предложения
-- [Объявления — Пхукет](https://avail.asia/ru/phuket/electronics--sale/): 3 предложения
+- [Личные вещи — Пхукет](https://avail.asia/ru/phuket/things--sale/): 4 предложения
+- [Электроника — Пхукет](https://avail.asia/ru/phuket/electronics--sale/): 3 предложения
 - [Цены на Пхукете — декабрь 2026](https://avail.asia/ru/phuket/prices/)
 - [Скачать Avail](https://avail.asia/download) · [App Store](https://apps.apple.com/app/id6466668151) · [Google Play](https://play.google.com/store/apps/details?id=com.asiaavail.avail)
 
 ### English (en)
 
-Apartments for rent, Apartments for sale, Scooter and bike rental, Listings, Listings in Phuket: 101 offers with photos and prices. Message owners in your own language — the chat has a translate button.
+Apartments for rent, Apartments for sale, Scooter and bike rental, Personal items, Electronics in Phuket: 101 offers with photos and prices. Message owners in your own language — the chat has a translate button.
 
 - List it by voice: Tell us what you’re selling or renting out. AI fills in the fields for you
 - Thai, Russian, English — no problem: Chat messages in another language have a “Show translation” button
@@ -107,14 +107,14 @@ Apartments for rent, Apartments for sale, Scooter and bike rental, Listings, Lis
 - [Apartments for rent — Phuket](https://avail.asia/en/phuket/apartments-rent/): 71 offers
 - [Apartments for sale — Phuket](https://avail.asia/en/phuket/apartments-sale/): 18 offers
 - [Scooter and bike rental — Phuket](https://avail.asia/en/phuket/bikes-rent/): 5 offers
-- [Listings — Phuket](https://avail.asia/en/phuket/things--sale/): 4 offers
-- [Listings — Phuket](https://avail.asia/en/phuket/electronics--sale/): 3 offers
+- [Personal items — Phuket](https://avail.asia/en/phuket/things--sale/): 4 offers
+- [Electronics — Phuket](https://avail.asia/en/phuket/electronics--sale/): 3 offers
 - [Phuket prices — December 2026](https://avail.asia/en/phuket/prices/)
 - [Get Avail](https://avail.asia/download) · [App Store](https://apps.apple.com/app/id6466668151) · [Google Play](https://play.google.com/store/apps/details?id=com.asiaavail.avail)
 
 ### ไทย (th)
 
-ห้องพัก คอนโดให้เช่า, คอนโดขาย, เช่ามอเตอร์ไซค์, ประกาศ, ประกาศ ในภูเก็ต: 101 รายการ พร้อมรูปและราคา ทักเจ้าของเป็นภาษาของคุณ — ในแชทมีปุ่มแปล
+ห้องพัก คอนโดให้เช่า, คอนโดขาย, เช่ามอเตอร์ไซค์, สิ่งของส่วนตัว, อิเล็กทรอนิกส์ ในภูเก็ต: 101 รายการ พร้อมรูปและราคา ทักเจ้าของเป็นภาษาของคุณ — ในแชทมีปุ่มแปล
 
 - ลงประกาศด้วยเสียง: บอกว่าคุณขายหรือให้เช่าอะไร AI กรอกข้อมูลให้เอง
 - ไทย รัสเซีย อังกฤษ — ภาษาไหนก็ได้: ใต้ข้อความในแชทที่เป็นภาษาอื่นมีปุ่ม “แสดงคำแปล”
@@ -126,14 +126,14 @@ Apartments for rent, Apartments for sale, Scooter and bike rental, Listings, Lis
 - [ห้องพัก คอนโดให้เช่า — ภูเก็ต](https://avail.asia/th/phuket/apartments-rent/): 71 รายการ
 - [คอนโดขาย — ภูเก็ต](https://avail.asia/th/phuket/apartments-sale/): 18 รายการ
 - [เช่ามอเตอร์ไซค์ — ภูเก็ต](https://avail.asia/th/phuket/bikes-rent/): 5 รายการ
-- [ประกาศ — ภูเก็ต](https://avail.asia/th/phuket/things--sale/): 4 รายการ
-- [ประกาศ — ภูเก็ต](https://avail.asia/th/phuket/electronics--sale/): 3 รายการ
+- [สิ่งของส่วนตัว — ภูเก็ต](https://avail.asia/th/phuket/things--sale/): 4 รายการ
+- [อิเล็กทรอนิกส์ — ภูเก็ต](https://avail.asia/th/phuket/electronics--sale/): 3 รายการ
 - [ราคาในภูเก็ต — ธันวาคม 2026](https://avail.asia/th/phuket/prices/)
 - [ดาวน์โหลด Avail](https://avail.asia/download) · [App Store](https://apps.apple.com/app/id6466668151) · [Google Play](https://play.google.com/store/apps/details?id=com.asiaavail.avail)
 
 ### 中文 (zh)
 
-普吉岛公寓出租, 公寓出售, 摩托车租赁, 信息, 信息：101 条，附照片和价格。用您的语言联系房东 — 聊天中有翻译按钮。
+普吉岛公寓出租, 公寓出售, 摩托车租赁, 个人物品, 电子产品：101 条，附照片和价格。用您的语言联系房东 — 聊天中有翻译按钮。
 
 - 语音发布信息: 说出您要出售或出租的东西，AI 会自动填写各项内容
 - 泰语、俄语、英语——都没问题: 聊天中其他语言的消息下方有“显示翻译”按钮
@@ -145,14 +145,14 @@ Apartments for rent, Apartments for sale, Scooter and bike rental, Listings, Lis
 - [公寓出租 — 普吉岛](https://avail.asia/zh/phuket/apartments-rent/): 71 条
 - [公寓出售 — 普吉岛](https://avail.asia/zh/phuket/apartments-sale/): 18 条
 - [摩托车租赁 — 普吉岛](https://avail.asia/zh/phuket/bikes-rent/): 5 条
-- [信息 — 普吉岛](https://avail.asia/zh/phuket/things--sale/): 4 条
-- [信息 — 普吉岛](https://avail.asia/zh/phuket/electronics--sale/): 3 条
+- [个人物品 — 普吉岛](https://avail.asia/zh/phuket/things--sale/): 4 条
+- [电子产品 — 普吉岛](https://avail.asia/zh/phuket/electronics--sale/): 3 条
 - [普吉岛价格 — 12月 2026](https://avail.asia/zh/phuket/prices/)
 - [下载 Avail](https://avail.asia/download) · [App Store](https://apps.apple.com/app/id6466668151) · [Google Play](https://play.google.com/store/apps/details?id=com.asiaavail.avail)
 
 ### Bahasa Indonesia (id)
 
-Sewa apartemen, Apartemen dijual, Sewa motor, Iklan, Iklan di Phuket: 101 penawaran dengan foto dan harga. Hubungi pemilik dalam bahasa Anda — di chat ada tombol terjemahan.
+Sewa apartemen, Apartemen dijual, Sewa motor, Barang pribadi, Elektronik di Phuket: 101 penawaran dengan foto dan harga. Hubungi pemilik dalam bahasa Anda — di chat ada tombol terjemahan.
 
 - Pasang iklan dengan suara: Ceritakan apa yang Anda jual atau sewakan. AI langsung mengisi kolomnya
 - Bahasa Thai, Rusia, Inggris — tidak masalah: Di bawah pesan chat berbahasa lain ada tombol “Tampilkan terjemahan”
@@ -164,14 +164,14 @@ Sewa apartemen, Apartemen dijual, Sewa motor, Iklan, Iklan di Phuket: 101 penawa
 - [Sewa apartemen — Phuket](https://avail.asia/id/phuket/apartments-rent/): 71 penawaran
 - [Apartemen dijual — Phuket](https://avail.asia/id/phuket/apartments-sale/): 18 penawaran
 - [Sewa motor — Phuket](https://avail.asia/id/phuket/bikes-rent/): 5 penawaran
-- [Iklan — Phuket](https://avail.asia/id/phuket/things--sale/): 4 penawaran
-- [Iklan — Phuket](https://avail.asia/id/phuket/electronics--sale/): 3 penawaran
+- [Barang pribadi — Phuket](https://avail.asia/id/phuket/things--sale/): 4 penawaran
+- [Elektronik — Phuket](https://avail.asia/id/phuket/electronics--sale/): 3 penawaran
 - [Harga di Phuket — Desember 2026](https://avail.asia/id/phuket/prices/)
 - [Unduh Avail](https://avail.asia/download) · [App Store](https://apps.apple.com/app/id6466668151) · [Google Play](https://play.google.com/store/apps/details?id=com.asiaavail.avail)
 
 ### Bahasa Melayu (ms)
 
-Sewa apartmen, Apartmen untuk dijual, Sewa motosikal, Iklan, Iklan di Phuket: 101 tawaran dengan foto dan harga. Hubungi pemilik dalam bahasa anda — dalam sembang ada butang terjemah.
+Sewa apartmen, Apartmen untuk dijual, Sewa motosikal, Barang peribadi, Elektronik di Phuket: 101 tawaran dengan foto dan harga. Hubungi pemilik dalam bahasa anda — dalam sembang ada butang terjemah.
 
 - Siarkan iklan dengan suara: Beritahu kami apa yang anda jual atau sewakan. AI akan mengisi butiran sendiri
 - Bahasa Thai, Rusia, Inggeris — tiada masalah: Mesej sembang dalam bahasa lain ada butang “Tunjukkan terjemahan”
@@ -183,14 +183,14 @@ Sewa apartmen, Apartmen untuk dijual, Sewa motosikal, Iklan, Iklan di Phuket: 10
 - [Sewa apartmen — Phuket](https://avail.asia/ms/phuket/apartments-rent/): 71 tawaran
 - [Apartmen untuk dijual — Phuket](https://avail.asia/ms/phuket/apartments-sale/): 18 tawaran
 - [Sewa motosikal — Phuket](https://avail.asia/ms/phuket/bikes-rent/): 5 tawaran
-- [Iklan — Phuket](https://avail.asia/ms/phuket/things--sale/): 4 tawaran
-- [Iklan — Phuket](https://avail.asia/ms/phuket/electronics--sale/): 3 tawaran
+- [Barang peribadi — Phuket](https://avail.asia/ms/phuket/things--sale/): 4 tawaran
+- [Elektronik — Phuket](https://avail.asia/ms/phuket/electronics--sale/): 3 tawaran
 - [Harga di Phuket — Disember 2026](https://avail.asia/ms/phuket/prices/)
 - [Muat turun Avail](https://avail.asia/download) · [App Store](https://apps.apple.com/app/id6466668151) · [Google Play](https://play.google.com/store/apps/details?id=com.asiaavail.avail)
 
 ### Tiếng Việt (vi)
 
-Cho thuê căn hộ, Bán căn hộ, Thuê xe máy, Tin đăng, Tin đăng ở Phuket: 101 tin đăng có ảnh và giá. Nhắn chủ nhà bằng ngôn ngữ của bạn — trong chat có nút dịch.
+Cho thuê căn hộ, Bán căn hộ, Thuê xe máy, Đồ dùng cá nhân, Hàng điện tử ở Phuket: 101 tin đăng có ảnh và giá. Nhắn chủ nhà bằng ngôn ngữ của bạn — trong chat có nút dịch.
 
 - Đăng tin bằng giọng nói: Hãy nói bạn bán hoặc cho thuê gì. AI sẽ tự điền thông tin
 - Tiếng Thái, tiếng Nga, tiếng Anh — không thành vấn đề: Tin nhắn chat bằng ngôn ngữ khác có nút “Hiển thị bản dịch”
@@ -202,14 +202,14 @@ Cho thuê căn hộ, Bán căn hộ, Thuê xe máy, Tin đăng, Tin đăng ở P
 - [Cho thuê căn hộ — Phuket](https://avail.asia/vi/phuket/apartments-rent/): 71 tin đăng
 - [Bán căn hộ — Phuket](https://avail.asia/vi/phuket/apartments-sale/): 18 tin đăng
 - [Thuê xe máy — Phuket](https://avail.asia/vi/phuket/bikes-rent/): 5 tin đăng
-- [Tin đăng — Phuket](https://avail.asia/vi/phuket/things--sale/): 4 tin đăng
-- [Tin đăng — Phuket](https://avail.asia/vi/phuket/electronics--sale/): 3 tin đăng
+- [Đồ dùng cá nhân — Phuket](https://avail.asia/vi/phuket/things--sale/): 4 tin đăng
+- [Hàng điện tử — Phuket](https://avail.asia/vi/phuket/electronics--sale/): 3 tin đăng
 - [Giá ở Phuket — tháng 12 2026](https://avail.asia/vi/phuket/prices/)
 - [Tải Avail](https://avail.asia/download) · [App Store](https://apps.apple.com/app/id6466668151) · [Google Play](https://play.google.com/store/apps/details?id=com.asiaavail.avail)
 
 ### ខ្មែរ (km)
 
-ផ្ទះល្វែងសម្រាប់ជួល, ផ្ទះល្វែងលក់, ជួលម៉ូតូ, ប្រកាស, ប្រកាស នៅភូកេត៖ 101 ប្រកាស មានរូបភាព និងតម្លៃ។ ផ្ញើសារទៅម្ចាស់ជាភាសារបស់អ្នក — ក្នុងការជជែកមានប៊ូតុងបកប្រែ។
+ផ្ទះល្វែងសម្រាប់ជួល, ផ្ទះល្វែងលក់, ជួលម៉ូតូ, របស់ផ្ទាល់ខ្លួន, អេឡិចត្រូនិក នៅភូកេត៖ 101 ប្រកាស មានរូបភាព និងតម្លៃ។ ផ្ញើសារទៅម្ចាស់ជាភាសារបស់អ្នក — ក្នុងការជជែកមានប៊ូតុងបកប្រែ។
 
 - ដាក់ការផ្សាយដោយសំឡេង: ប្រាប់យើងថា អ្នកលក់ ឬដាក់ឱ្យជួលអ្វី។ AI នឹងបំពេញព័ត៌មានឱ្យដោយខ្លួនឯង
 - ភាសាថៃ រុស្ស៊ី អង់គ្លេស — ភាសាណាក៏បាន: ក្នុងការជជែក នៅក្រោមសារដែលសរសេរជាភាសាផ្សេង មានប៊ូតុង “បង្ហាញការបកប្រែ”
@@ -221,8 +221,8 @@ Cho thuê căn hộ, Bán căn hộ, Thuê xe máy, Tin đăng, Tin đăng ở P
 - [ផ្ទះល្វែងសម្រាប់ជួល — ភូកេត](https://avail.asia/km/phuket/apartments-rent/): 71 ប្រកាស
 - [ផ្ទះល្វែងលក់ — ភូកេត](https://avail.asia/km/phuket/apartments-sale/): 18 ប្រកាស
 - [ជួលម៉ូតូ — ភូកេត](https://avail.asia/km/phuket/bikes-rent/): 5 ប្រកាស
-- [ប្រកាស — ភូកេត](https://avail.asia/km/phuket/things--sale/): 4 ប្រកាស
-- [ប្រកាស — ភូកេត](https://avail.asia/km/phuket/electronics--sale/): 3 ប្រកាស
+- [របស់ផ្ទាល់ខ្លួន — ភូកេត](https://avail.asia/km/phuket/things--sale/): 4 ប្រកាស
+- [អេឡិចត្រូនិក — ភូកេត](https://avail.asia/km/phuket/electronics--sale/): 3 ប្រកាស
 - [តម្លៃនៅភូកេត — ធ្នូ 2026](https://avail.asia/km/phuket/prices/)
 - [ទាញយក Avail](https://avail.asia/download) · [App Store](https://apps.apple.com/app/id6466668151) · [Google Play](https://play.google.com/store/apps/details?id=com.asiaavail.avail)
 
