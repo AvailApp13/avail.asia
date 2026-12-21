@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Переадресация для сервера входа Supabase (OAuth Server, 21.12.2026).
+     Supabase склеивает Site URL (https://avail.asia/app/) и Authorization Path (/oauth/) →
+     https://avail.asia/app//oauth/?authorization_id=… ; GitHub Pages сводит «//» к «/», поэтому
+     этот файл лежит на сайте как app/oauth/index.html и сразу уводит на настоящую страницу
+     согласия /oauth/ с теми же параметрами. Только свой адрес /oauth/ — не открытая переадресация.
+     Кладёт build_landing.build_dist (после копии Flutter-веба в app/). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avail</title>
+<script>location.replace("/oauth/" + location.search + location.hash);</script>
+</head>
+<body>
+<noscript><p><a href="/oauth/">Avail — continue</a></p></noscript>
+</body>
+</html>
