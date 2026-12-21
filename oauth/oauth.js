@@ -21,7 +21,17 @@
 //     что подключение готово). Не дошёл — окно не трогаем (как раньше).
 //     После нашего закрытия кнопки согласия ARM_MS не отвечают (подложенный
 //     двойной клик). Окно не дали / закрыли / браузер отвязал — как раньше
-//     (обычная вкладка) + жёлтая подсказка «вернитесь сюда»;
+//     (обычная вкладка) + жёлтая подсказка «вернитесь сюда».
+//     «Вход устарел» → «Открыть Avail» (/app/): приложение само обновляет вход. Не
+//     вышло (владелец 21.12.2026: вход демо-аккаунта отозвали — окно стояло на главной,
+//     страница ждала вечно): вход пропал / гостевой — сразу; тот же вход, который сервер
+//     не принял, а по часам он живой (приложение такой не обновляет), — когда приложение
+//     в окне запущено STALL шагов (вкладка — STALL_TAB); истёкший по часам приложение
+//     обновляет само (не вышло — стирает, это «вход пропал»), поэтому его ждём долго,
+//     STALL_OLD шагов, — обычное «Войдите» + «прежний вход больше не действует»,
+//     окно — один раз на экран входа (не на Google / Apple / LINE, не с экрана входа и
+//     не с заставки «/»: она сама уводит на главную и стёрла бы вход — ждём главную);
+//     обновило всё-таки позже (тот же session_id) — окно закрываем и с экрана входа;
 //  4) GET /auth/v1/oauth/authorizations/{id}: ответ только {redirect_url} —
 //     согласие уже было (Supabase одобрил сам, код уже в адресе). САМИ НЕ
 //     уходим (иначе чужая ссылка «подключи» молча отдаёт код тому, кто её
@@ -88,6 +98,17 @@
   var SETTLE = 3;
   // После нашего закрытия окна кнопки согласия не отвечают столько мс.
   var ARM_MS = 800;
+  // «Открыть Avail» при устаревшем входе: сколько шагов опроса приложение в окне уже
+  // запущено (экран после # — не заставка), а вход всё тот, что сервер не принял (по
+  // часам живой — приложение его не обновит), — тогда обновить вход нельзя.
+  // Вкладку (окно не дали) не видно — ждём дольше.
+  var STALL = 5;
+  var STALL_TAB = 10;
+  // Вход истёк по часам: его обновляет само приложение (при сбое сети повторяет до 10 с,
+  // потом раз в 10 с; отказ сервера — стирает вход, это ловим сразу). Ждём долго — только
+  // страховка, чтобы страница не ждала вечно (и в окне, и во вкладке).
+  var STALL_OLD = 30;
+  var LOGIN_URL = "/app/#/home/profile/login";
   var T = self.AVAIL_OAUTH_T || {};
 
   // ---------- мелочи ----------
@@ -152,6 +173,8 @@
     var mail = typeof user.email === "string" ? user.email.trim() : "";
     return {
       token: j.access_token,
+      // Номер входа: при обновлении токена тот же, у нового входа — другой.
+      sid: typeof claims.session_id === "string" ? claims.session_id : "",
       email: mail,
       // Токен самого помощника (есть client_id) сюда не годится.
       anon: user.is_anonymous === true || claims.is_anonymous === true || !uid || claims.client_id != null,
@@ -213,6 +236,11 @@
   var popProfile = false; // в окне был «Завершите профиль»
   var popAt = null; // экран окна на прошлом шаге опроса
   var popSame = 0; // сколько шагов подряд он не менялся
+  var popMoved = false; // окно этой попытки уже переводили на экран входа (не чаще раза)
+  var popWant = false; // окно надо перевести на вход, но оно ещё на заставке — переведём следующим шагом
+  var stall = 0; // шагов подряд: приложение запущено, а вход всё негодный (при «Вход устарел»)
+  var oldSid = ""; // session_id входа, который страница сочла негодным (relogin)
+  var popLate = false; // годный вход — это тот же oldSid, приложение обновило его позже: окну доделывать нечего
   var polling = false;
   var polls = 0;
   var armed = true; // false — кнопки согласия ещё не отвечают (сразу после закрытия окна)
@@ -255,7 +283,8 @@
     show("signin_hint", !popState);
     txt("signin_wait", t("signin_wait"));
     show("signin_wait", waiting);
-    var note = popState === "tab" ? "signin_tab" : popState === "lost" ? "signin_back" : "";
+    // «Прежний вход закончился» (relogin) — важнее подсказки про вкладку, но не про закрытое окно.
+    var note = popState === "lost" ? "signin_back" : view.again ? "signin_again" : popState === "tab" ? "signin_tab" : "";
     txt("signin_note", note ? t(note) : "");
     show("signin_note", !!note);
     txt("ask_title", t("title"));
@@ -373,7 +402,7 @@
   }
 
   // ---------- окно входа ----------
-  function loginUrl() { return view.expired ? "/app/" : "/app/#/home/profile/login"; }
+  function loginUrl() { return view.expired ? "/app/" : LOGIN_URL; }
 
   function popOpen() {
     try { return !!pop && !pop.closed; } catch (e) { return false; }
@@ -398,7 +427,7 @@
     if (cur !== "signin") return;
     // Ctrl/⌘/Shift/Alt — человек сам выбрал вкладку: ссылка как обычно, подсказка «вернитесь сюда».
     if (ev && (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey || (typeof ev.button === "number" && ev.button !== 0))) {
-      if (!popOpen()) { pop = null; popState = "tab"; paint(); poll(); }
+      if (!popOpen()) { pop = null; popState = "tab"; fresh(); paint(); poll(); }
       return;
     }
     // Окно уже открыто — показываем его, а не открываем второе (и не сбиваем начатый вход).
@@ -415,6 +444,7 @@
       // Браузер окно не дал — ссылка (target=_blank, rel=noopener) откроет вкладку, как раньше.
       pop = null;
       popState = "tab";
+      fresh();
       paint();
       poll();
       return;
@@ -428,9 +458,20 @@
     popProfile = false;
     popAt = null;
     popSame = 0;
-    polls = 0;
+    fresh();
     paint();
     poll();
+  }
+
+  // Новая попытка входа (окно или вкладка): счёт «вход не обновился» с нуля, окно ещё не
+  // переводили; «прежний вход закончился» своё сказало — дальше обычные подсказки.
+  function fresh() {
+    polls = 0;
+    stall = 0;
+    popMoved = false;
+    popWant = false;
+    popLate = false;
+    view.again = false;
   }
 
   // Окно закрыли сами (или браузер отвязал его от страницы): пока ждали входа — вместо
@@ -477,12 +518,76 @@
     var r = popAt;
     if (!r || popSame < SETTLE) return false;
     if (DONE_ROUTES.indexOf(r) >= 0) return true;
-    if (r === PROFILE_ROUTE || LOGIN_ROUTES.indexOf(r) >= 0) return false;
-    return (r === "/home" || r.indexOf("/home/") === 0) && (popProfile || popRefresh);
+    if (r === PROFILE_ROUTE) return false;
+    var home = r === "/home" || r.indexOf("/home/") === 0;
+    // Вход страница сочла негодным (окно, может быть, перевели на вход), а приложение потом
+    // всё-таки обновило тот же вход (session_id тот же): это не новый вход — окну на главной
+    // или на экране входа доделывать нечего (иначе оно так и висело бы на форме входа).
+    if (popLate && (r === "/home/profile/login" || (home && LOGIN_ROUTES.indexOf(r) < 0))) return true;
+    if (LOGIN_ROUTES.indexOf(r) >= 0) return false;
+    return home && (popProfile || popRefresh);
   }
 
   function tidy() {
     if (after && popOpen() && popDone()) closeLogin();
+  }
+
+  // Приложение в окне уже запущено: в адресе настоящий экран после #. Пока грузится — просто
+  // /app/ (или /app/?code=… — обмен кода входа Google), а «#/» — это заставка (SplashRoute,
+  // path '/'): вход приложение обновляет в фоне после запуска, заставка потом сама уводит на
+  // главную. Ни то, ни другое «запущено» не считаем.
+  function popApp() {
+    var r = popRoute();
+    if (!r || r === "/") return false;
+    try { return String(pop.location.hash || "").indexOf("#/") === 0; } catch (e) { return false; }
+  }
+
+  // «Вход устарел», а обновить его не вышло (вход пропал, гостевой или тот же негодный):
+  // обычное «Войдите» с пометкой «прежний вход больше не действует»; окно входа этой
+  // попытки — один раз на экран входа (movePop). Вход страница по-прежнему не трогает.
+  function relogin() {
+    if (cur !== "signin" || !view.expired) return;
+    var s = readSession();
+    stall = 0;
+    popRefresh = false; // дальше нужен настоящий вход: главная — ещё не конец
+    oldSid = s && !s.anon ? s.sid : "";
+    if (popState === "open" && popOpen() && !popMoved) popWant = true;
+    go("signin", { kind: "signin", expired: false, again: true });
+    movePop();
+  }
+
+  // Перевод окна входа на экран входа — один раз за попытку и только с настоящего экрана
+  // приложения. Окно ещё на заставке / грузится («/», в т. ч. /app/?code=… до обмена кода) —
+  // ждём: заставка сама уведёт на главную (replace HomeRoute) и стёрла бы экран входа, а
+  // перезагрузка /app/?code=… потеряла бы вход Google; переведём на следующем шаге опроса,
+  // когда там будет главная. Окно на входе, на «Завершите профиль», на чужом сайте (Google,
+  // Apple, LINE) или пустое — не трогаем и больше не ждём (человек входит сам).
+  function movePop() {
+    if (!popWant) return;
+    if (popMoved || cur !== "signin" || popState !== "open" || !popOpen()) { popWant = false; return; }
+    var r = popRoute();
+    if (r === "/") return;
+    popWant = false;
+    if (!r || r === PROFILE_ROUTE || LOGIN_ROUTES.indexOf(r) >= 0) return;
+    popMoved = true;
+    try { pop.location.replace(LOGIN_URL); } catch (e) { /* не перешло — войдёт сам */ }
+  }
+
+  // Шаг опроса при «Вход устарел». Тот же вход, который сервер не принял, а по часам он
+  // живой, приложение не обновит: запущено STALL шагов подряд (в окне — настоящий экран
+  // после #; вкладку не видно — STALL_TAB) — «Войдите». Истёкший по часам приложение
+  // обновляет само (новый вход → recheck; отказ → вход стёрт → relogin сразу), поэтому
+  // здесь только страховка: STALL_OLD шагов.
+  function stalled() {
+    if (cur !== "signin" || !view.expired) { stall = 0; return; }
+    var s = readSession();
+    if (!s || s.anon) return relogin();
+    var refused = !s.expired && s.token === usedToken;
+    if (!s.expired && !refused) { stall = 0; return; } // годный — его возьмёт recheck
+    var need = popState === "open" ? (popOpen() && popApp() ? (refused ? STALL : STALL_OLD) : 0)
+      : popState === "tab" ? (refused ? STALL_TAB : STALL_OLD) : 0;
+    if (!need) { stall = 0; return; }
+    if (++stall >= need) relogin();
   }
 
   // Приложение в окне закончило: окно входа, которое открыла эта страница, закрываем,
@@ -515,6 +620,8 @@
       watch();
       see();
       check();
+      stalled();
+      movePop(); // после check: пришёл годный вход — переводить окно уже не нужно
       if (watching() && ++polls < POLL_MAX) poll();
     }, POLL_MS);
   }
@@ -695,8 +802,11 @@
   function recheck() {
     if (cur !== "signin") return;
     var s = readSession();
-    if (!s || s.anon || s.expired) return;
+    // Ждали обновления устаревшего входа, а приложение вышло (вход отозван) — «Войдите».
+    if (!s || s.anon) return relogin();
+    if (s.expired) return;
     if (s.token === usedToken) return;
+    popLate = !!oldSid && s.sid === oldSid;
     after = popOpen();
     popState = "";
     polls = 0;
