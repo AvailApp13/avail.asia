@@ -1,0 +1,19 @@
+/* Страница подключения помощника /oauth/. Основа — ../i/ref.css
+   (те же кнопки, шапка, шрифты); здесь — только своё. */
+h2 { font-size: 16px; margin: 0 0 8px; }
+.card h2 + .points { margin-bottom: 14px; }
+.points { margin: 0; padding-left: 0; list-style: none; color: #3d3a48; }
+.points li { position: relative; margin: 0 0 8px; padding-left: 26px; }
+.points li::before { position: absolute; left: 0; top: 0; width: 20px; text-align: center; font-weight: 700; }
+.points.yes li::before { content: "✓"; color: var(--ok); }
+.points.no li::before { content: "✕"; color: #b42318; }
+.points li:last-child { margin-bottom: 0; }
+#client { color: var(--fg); overflow-wrap: anywhere; }
+#account, #dest { overflow-wrap: anywhere; margin: 0 0 8px; }
+#manage, #privacy_line { margin: 0 0 16px; }
+.warn-note { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: #fff5d6; color: #7a4b00; font-weight: 600; }
+#deny, #again_no { margin-top: 10px; }
+#again_account, #again_dest { overflow-wrap: anywhere; margin: 0 0 8px; }
+#again_dest { margin-bottom: 16px; }
+.btn[disabled] { opacity: .45; box-shadow: none; cursor: not-allowed; }
+#other_acc { margin-top: 14px; }

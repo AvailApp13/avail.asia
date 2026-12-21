@@ -1,0 +1,4 @@
+Contact: mailto:partners@getavail.asia
+Expires: 2027-12-21T00:00:00.000Z
+Preferred-Languages: en, ru
+Canonical: https://avail.asia/.well-known/security.txt
