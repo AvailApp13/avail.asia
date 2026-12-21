@@ -13,6 +13,7 @@
 //     из базы: название, цена, раздел, место, начало описания, число фото и до 3 фото.
 //     Без подробностей кнопки нет («Не получилось» и повтор) — вслепую не публикуем;
 //  4) кнопка → {action:"confirm"} → итог; ссылка израсходована (одноразовая);
+//     снятие нескольких объявлений (0278) — одна ссылка и одна кнопка на весь список, итог по каждому;
 //  5) used / expired / cancelled / foreign / invalid / off / changed — экран «Ссылка больше не работает»
 //     (changed: черновики поменяли после сводки, база погасила ссылку — нужна новая сводка).
 // Все тексты — только через textContent (без разметки). Токен уходит только в функцию.
@@ -32,7 +33,20 @@
   var SCREENS = ["loading", "framed", "nolink", "signin", "ask", "done", "closed", "error"];
   var CLOSED = ["used", "expired", "cancelled", "foreign", "invalid", "off", "changed"];
   var TOKEN_RE = /^[0-9a-f]{32}$/;
+  // Итог снятия по каждому объявлению (0278) → ключ текста; limit / banned / access_blocked и
+  // незнакомое — «Не удалось снять».
+  var U_LABEL = {
+    unpublished: "u_unpublished",
+    already_unpublished: "u_already",
+    draft: "u_draft",
+    rejected: "u_rejected",
+    not_found: "u_not_found",
+    failed: "u_failed",
+  };
   var TIMEOUT_MS = 20000;
+  // Подтверждение ждём дольше (снятие до 50 объявлений, публикация до 20 — ревью 21.12). Не дождались —
+  // не «ошибка и повтор» (действие могло пройти, ссылка одноразовая), а «проверьте свои объявления».
+  var CONFIRM_TIMEOUT_MS = 60000;
   var SKEW_MS = 30000;
   var T = self.AVAIL_OK_T || {};
 
@@ -223,10 +237,21 @@
       txt("ask_note", t("price_note"));
       txt("go_btn", busy ? t("sending") : t("btn_price"));
     } else {
-      txt("ask_title", t("ask_unpublish"));
-      li(list, title(s), "");
-      txt("ask_note", t("unpublish_note"));
-      txt("go_btn", busy ? t("sending") : t("btn_unpublish"));
+      // Снятие: несколько (0278: summary.count, items[]) — список и число на кнопке;
+      // одно (count 1 или старая сводка {title}) — как раньше.
+      var un = Array.isArray(s.items) ? s.items : [];
+      var cnt = typeof s.count === "number" ? s.count : un.length;
+      if (cnt > 1) {
+        txt("ask_title", t("ask_unpublish_n", { n: cnt }));
+        for (i = 0; i < un.length && i < 50; i++) li(list, title(un[i]), "");
+        txt("ask_note", t("unpublish_note_n"));
+        txt("go_btn", busy ? t("sending") : t("btn_unpublish_n", { n: cnt }));
+      } else {
+        txt("ask_title", t("ask_unpublish"));
+        li(list, title(str(s.title) ? s : un[0] || s), "");
+        txt("ask_note", t("unpublish_note"));
+        txt("go_btn", busy ? t("sending") : t("btn_unpublish"));
+      }
     }
     txt("ask_lead", view.what === "publish" ? t("details_lead") : t("ask_lead"));
     txt("ask_warn", t("ask_warn"));
@@ -252,8 +277,28 @@
       text = r.changed === false ? t("done_same") : t("done_price") + (r.status === "moderation" ? " " + t("done_moderation") : "");
       show("done_card", false);
     } else {
-      text = t("done_unpublish");
-      show("done_card", false);
+      var ur = Array.isArray(r.results) ? r.results : [];
+      if (ur.length > 1) {
+        // Снятие нескольких: итог числами (только ненулевые части) и строка на каждое объявление.
+        // Отклонённое покупатели и так не видят — вместе с «уже снято» и черновиком, не в «не снято».
+        var na = 0, ns = 0, nf = 0;
+        for (var j = 0; j < ur.length; j++) {
+          var uo = String(ur[j] && ur[j].outcome || "failed");
+          if (uo === "unpublished") na++;
+          else if (uo === "already_unpublished" || uo === "draft" || uo === "rejected") ns++;
+          else nf++;
+          li(list, title(ur[j]), t(Object.prototype.hasOwnProperty.call(U_LABEL, uo) ? U_LABEL[uo] : "u_failed"));
+        }
+        var parts = [];
+        if (na) parts.push(t("done_un_a", { n: na }));
+        if (ns) parts.push(t("done_un_s", { n: ns }));
+        if (nf) parts.push(t("done_un_f", { n: nf }));
+        text = parts.join(" ");
+        show("done_card", true);
+      } else {
+        text = t("done_unpublish");
+        show("done_card", false);
+      }
     }
     txt("done_title", t("done_title"));
     txt("done_text", text);
@@ -296,9 +341,11 @@
   }
 
   // ---------- сервер ----------
-  function call(action, token) { return post(FN, { action: action, k: K }, token); }
+  function call(action, token) {
+    return post(FN, { action: action, k: K }, token, action === "confirm" ? CONFIRM_TIMEOUT_MS : TIMEOUT_MS);
+  }
 
-  function post(url, body, token) {
+  function post(url, body, token, timeoutMs) {
     var ctl = null, timer = null;
     try { ctl = typeof AbortController !== "undefined" ? new AbortController() : null; } catch (e) { ctl = null; }
     var init = {
@@ -310,7 +357,7 @@
     };
     if (ctl) {
       init.signal = ctl.signal;
-      timer = setTimeout(function () { try { ctl.abort(); } catch (e) { /* ничего */ } }, TIMEOUT_MS);
+      timer = setTimeout(function () { try { ctl.abort(); } catch (e) { /* ничего */ } }, timeoutMs || TIMEOUT_MS);
     }
     return fetch(url, init).then(function (r) {
       if (timer) clearTimeout(timer);
@@ -413,8 +460,15 @@
       }
       view.msg = r.status === 503 ? "busy" : "net";
       paint();
-    }, function () {
+    }, function (e) {
       busy = false;
+      if (e && e.name === "AbortError") {
+        // Ответа не дождались: действие могло выполниться — повтор не предлагаем, просим проверить.
+        sdel(SS, KEY);
+        view.msg = "f_slow";
+        el("go_btn").hidden = true;
+        return paint();
+      }
       view.msg = "net";
       paint();
     });
