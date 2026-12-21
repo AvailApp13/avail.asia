@@ -56,11 +56,16 @@
     <a class="btn btn-sec" id="nolink_home" href="/"></a>
   </section>
 
+  <!-- «Войти» открывает вход в отдельном окне (oauth.js, window.open). Когда вход появился,
+       сразу показываем согласие, а окно закрываем, только когда приложение в нём закончило
+       (профиль / «Завершите профиль»). Ссылка ниже — запасной путь (без скрипта / окно не дали): вкладка. -->
   <section id="s_signin" hidden>
     <h1 id="signin_title"></h1>
     <p class="lead" id="signin_text"></p>
     <a class="btn btn-primary" id="signin_btn" href="/app/#/home/profile/login" target="_blank" rel="noopener"></a>
     <p class="small muted center" id="signin_hint"></p>
+    <p class="small muted center" id="signin_wait" role="status" hidden></p>
+    <p class="warn-note" id="signin_note" role="note" hidden></p>
   </section>
 
   <section id="s_ask" hidden>

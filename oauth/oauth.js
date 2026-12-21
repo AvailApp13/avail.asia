@@ -8,8 +8,20 @@
 //  3) вход: ЧИТАЕМ сессию веб-версии Avail на этом сайте
 //     (localStorage['sb-paikboidnrgthyxpwdrk-auth-token']), никогда не
 //     обновляем и не пишем её. Нет входа / анонимный / устарел — «Войдите»:
-//     кнопка открывает /app/ в новой вкладке (Google, Apple, LINE, почта),
-//     страница слушает storage и возвращение на вкладку и продолжает сама;
+//     кнопка открывает /app/ в ОТДЕЛЬНОМ окне (window.open, имя avail_login,
+//     ссылку окна на нас обнуляем — как rel=noopener) и держит ссылку на него.
+//     Вход замечаем по storage, возвращению на вкладку/в окно (focus,
+//     visibilitychange) и лёгкому опросу раз в секунду, пока ждём; тогда
+//     сразу показываем согласие. Окно входа (его открыли мы) закрываем НЕ по
+//     первому появлению входа, а когда приложение в нём закончило своё после
+//     входа: отмена удаления аккаунта (cancel_account_deletion, 0080) и
+//     «Завершите профиль» (Р5-2) — экран окна (адрес после #, окно того же
+//     сайта) дошёл до профиля / главной и постоял там SETTLE шагов опроса
+//     (владелец 21.12.2026: человек оставался во вкладке приложения и думал,
+//     что подключение готово). Не дошёл — окно не трогаем (как раньше).
+//     После нашего закрытия кнопки согласия ARM_MS не отвечают (подложенный
+//     двойной клик). Окно не дали / закрыли / браузер отвязал — как раньше
+//     (обычная вкладка) + жёлтая подсказка «вернитесь сюда»;
 //  4) GET /auth/v1/oauth/authorizations/{id}: ответ только {redirect_url} —
 //     согласие уже было (Supabase одобрил сам, код уже в адресе). САМИ НЕ
 //     уходим (иначе чужая ссылка «подключи» молча отдаёт код тому, кто её
@@ -58,6 +70,24 @@
   // Вход, который истекает меньше чем через 30 с, считаем устаревшим.
   var SKEW_MS = 30000;
   var NAME_MAX = 60;
+  // Окно входа: своё имя (повторное «Войти» не плодит окна), размер — как у окон входа Google.
+  var LOGIN_WIN = "avail_login";
+  var LOGIN_W = 480;
+  var LOGIN_H = 760;
+  // Опрос входа, пока ждём: раз в секунду, не дольше 10 минут (столько живёт запрос).
+  var POLL_MS = 1000;
+  var POLL_MAX = 600;
+  // Экраны приложения в окне входа (адрес после #, lib/routes/router/router.dart).
+  // Вход ещё идёт — окно не трогаем:
+  var LOGIN_ROUTES = ["/home/profile/login", "/home/profile/registration", "/otp", "/welcome"];
+  var PROFILE_ROUTE = "/completeProfile";
+  // Куда приложение ведёт после входа с полным профилем (navigateAfterLogin / …Root).
+  var DONE_ROUTES = ["/home/profile", "/home/profile/person"];
+  // Сколько шагов опроса экран должен не меняться, прежде чем закрыть окно (отмена
+  // удаления аккаунта уходит до перехода на профиль — даём ей завершиться).
+  var SETTLE = 3;
+  // После нашего закрытия окна кнопки согласия не отвечают столько мс.
+  var ARM_MS = 800;
   var T = self.AVAIL_OAUTH_T || {};
 
   // ---------- мелочи ----------
@@ -168,8 +198,24 @@
   try { framed = window.top !== window.self; } catch (e) { framed = true; }
   var cur = "loading";
   var view = { kind: "loading" }; // что сейчас на экране (для смены языка)
-  var usedToken = null; // с каким входом спрашивали сервер
+  var usedToken = null; // с каким входом спрашивали сервер (тот же вход повторно не шлём)
   var busy = false;
+  // Окно входа, которое открыла эта страница, и что с ним:
+  // "" — не открывали; "open" — открыто, ждём; "tab" — окно не дали, вход
+  // открылся обычной вкладкой; "lost" — окно закрыли или браузер отвязал его.
+  var pop = null;
+  var popState = "";
+  // Вход появился, а окно входа ещё открыто: ждём, пока приложение в нём закончит.
+  var after = false;
+  // Окно открыто ради обновления устаревшего входа (/app/) и в нём не было ни экрана
+  // входа, ни чужого сайта (Google, Apple, LINE) — значит, это не новый вход.
+  var popRefresh = false;
+  var popProfile = false; // в окне был «Завершите профиль»
+  var popAt = null; // экран окна на прошлом шаге опроса
+  var popSame = 0; // сколько шагов подряд он не менялся
+  var polling = false;
+  var polls = 0;
+  var armed = true; // false — кнопки согласия ещё не отвечают (сразу после закрытия окна)
 
   function t(k) {
     var d = T[L] || T.en || {};
@@ -199,10 +245,19 @@
     txt("nolink_text", t("nolink_text"));
     txt("nolink_home", t("home"));
     txt("signin_title", t("signin_title"));
-    txt("signin_btn", view.expired ? t("open_btn") : t("signin_btn"));
-    el("signin_btn").href = view.expired ? "/app/" : "/app/#/home/profile/login";
-    txt("signin_text", view.expired ? t("signin_expired") : t("signin_text"));
+    var waiting = popState === "open";
+    txt("signin_btn", waiting ? t("signin_show") : view.expired ? t("open_btn") : t("signin_btn"));
+    el("signin_btn").href = loginUrl();
+    // Окно не дали (вкладка) или потеряли — без обещания «закроется само».
+    var plain = popState === "tab" || popState === "lost";
+    txt("signin_text", t((view.expired ? "signin_expired" : "signin_text") + (plain ? "_tab" : "")));
     txt("signin_hint", t("signin_hint"));
+    show("signin_hint", !popState);
+    txt("signin_wait", t("signin_wait"));
+    show("signin_wait", waiting);
+    var note = popState === "tab" ? "signin_tab" : popState === "lost" ? "signin_back" : "";
+    txt("signin_note", note ? t(note) : "");
+    show("signin_note", !!note);
     txt("ask_title", t("title"));
     txt("intro_a", t("intro_a"));
     txt("client", view.client || t("unknown_app"));
@@ -228,6 +283,8 @@
     txt("again_go", t("again_go"));
     show("again_go", cur === "again" && !!view.known);
     txt("again_no", t("again_no"));
+    el("again_go").disabled = !armed;
+    el("again_no").disabled = !armed;
     txt("notme_title", t("notme_title"));
     txt("notme_text", t("notme_text"));
     txt("notme_btn", t("notme_btn"));
@@ -240,15 +297,15 @@
     txt("privacy_b", t("privacy_b"));
     txt("allow", busy && view.action === "approve" ? t("sending") : t("allow"));
     txt("deny", busy && view.action === "deny" ? t("sending") : t("deny"));
-    el("allow").disabled = busy;
-    el("deny").disabled = busy;
+    el("allow").disabled = busy || !armed;
+    el("deny").disabled = busy || !armed;
     txt("ask_msg", view.msg && cur === "ask" ? t(view.msg) : "");
     show("ask_msg", cur === "ask" && !!view.msg);
     txt("other_acc", t("other_acc"));
     txt("blocked_title", t("blocked_title"));
     txt("blocked_text", t("blocked_text"));
     txt("blocked_deny", busy && view.action === "deny" ? t("sending") : t("deny"));
-    el("blocked_deny").disabled = busy;
+    el("blocked_deny").disabled = busy || !armed;
     txt("blocked_home", t("home"));
     txt("back_title", view.denied ? t("back_no") : t("back_ok"));
     txt("back_text", t("back_text"));
@@ -303,9 +360,169 @@
     });
   }
 
+  // usedToken не сбрасываем: тот же вход, который сервер уже не принял (401),
+  // опрос и возвращение на вкладку повторно не отправляют — ждём новый вход.
   function signin(expired) {
-    usedToken = null;
+    // Сервер не принял вход, а окно входа ещё открыто — снова ждём входа в нём.
+    if (after) {
+      after = false;
+      if (popOpen()) { popState = "open"; polls = 0; }
+    }
     go("signin", { kind: "signin", expired: !!expired });
+    if (popState) poll();
+  }
+
+  // ---------- окно входа ----------
+  function loginUrl() { return view.expired ? "/app/" : "/app/#/home/profile/login"; }
+
+  function popOpen() {
+    try { return !!pop && !pop.closed; } catch (e) { return false; }
+  }
+
+  // Окно — по центру текущего (на телефоне браузер всё равно откроет вкладку).
+  function features() {
+    var x = 0, y = 0;
+    try {
+      x = Math.max(0, Math.round((window.screenX || 0) + ((window.outerWidth || LOGIN_W) - LOGIN_W) / 2));
+      y = Math.max(0, Math.round((window.screenY || 0) + ((window.outerHeight || LOGIN_H) - LOGIN_H) / 2));
+    } catch (e) { x = 0; y = 0; }
+    return "popup=yes,width=" + LOGIN_W + ",height=" + LOGIN_H + ",left=" + x + ",top=" + y;
+  }
+
+  function stopLink(ev) {
+    try { if (ev && typeof ev.preventDefault === "function") ev.preventDefault(); } catch (e) { /* ничего */ }
+  }
+
+  // «Войти» / «Открыть Avail»: вход — в отдельном окне, ссылку на него держим.
+  function openLogin(ev) {
+    if (cur !== "signin") return;
+    // Ctrl/⌘/Shift/Alt — человек сам выбрал вкладку: ссылка как обычно, подсказка «вернитесь сюда».
+    if (ev && (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey || (typeof ev.button === "number" && ev.button !== 0))) {
+      if (!popOpen()) { pop = null; popState = "tab"; paint(); poll(); }
+      return;
+    }
+    // Окно уже открыто — показываем его, а не открываем второе (и не сбиваем начатый вход).
+    if (popOpen()) {
+      stopLink(ev);
+      try { pop.focus(); } catch (e) { /* ничего */ }
+      return;
+    }
+    var w = null;
+    try { w = window.open(loginUrl(), LOGIN_WIN, features()); } catch (e) { w = null; }
+    var dead = true;
+    try { dead = !w || w.closed === true; } catch (e) { dead = true; }
+    if (dead) {
+      // Браузер окно не дал — ссылка (target=_blank, rel=noopener) откроет вкладку, как раньше.
+      pop = null;
+      popState = "tab";
+      paint();
+      poll();
+      return;
+    }
+    stopLink(ev);
+    // Как rel="noopener": страницы входа (Google, Apple, LINE) не получают ссылку на эту страницу.
+    try { w.opener = null; } catch (e) { /* ничего */ }
+    pop = w;
+    popState = "open";
+    popRefresh = !!view.expired;
+    popProfile = false;
+    popAt = null;
+    popSame = 0;
+    polls = 0;
+    paint();
+    poll();
+  }
+
+  // Окно закрыли сами (или браузер отвязал его от страницы): пока ждали входа — вместо
+  // «Ждём» жёлтая подсказка; после входа — просто больше не следим за окном.
+  function watch() {
+    if (!pop || popOpen()) return;
+    pop = null;
+    after = false;
+    if (popState !== "open") return;
+    popState = "lost";
+    if (cur === "signin") paint();
+  }
+
+  // Экран приложения в окне входа ("/home/profile/person" и т. п.):
+  // null — окно на чужом сайте (Google, Apple, LINE) или адрес не прочитать;
+  // "" — окно ещё пустое или не в приложении (about:blank, /line/).
+  function popRoute() {
+    try {
+      var l = pop.location;
+      var path = String(l.pathname || "");
+      var h = String(l.hash || "");
+      if (path !== "/app" && path.indexOf("/app/") !== 0) return "";
+      var r = h.indexOf("#/") === 0 ? h.slice(1) : path.slice(4);
+      return r.split("?")[0].replace(/\/+$/, "") || "/";
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Шаг опроса: где сейчас окно входа и сколько шагов оно там.
+  function see() {
+    if (!popOpen()) return;
+    var r = popRoute();
+    if (r === null || LOGIN_ROUTES.indexOf(r) >= 0) popRefresh = false; // настоящий вход
+    if (r === PROFILE_ROUTE) popProfile = true;
+    if (r !== null && r === popAt) popSame++;
+    else { popAt = r; popSame = 0; }
+  }
+
+  // Приложение в окне закончило своё после входа: профиль (полный профиль), главная после
+  // «Завершите профиль» (сохранили или пропустили), главная после обновления входа —
+  // и экран не менялся SETTLE шагов. Иначе окно не трогаем.
+  function popDone() {
+    var r = popAt;
+    if (!r || popSame < SETTLE) return false;
+    if (DONE_ROUTES.indexOf(r) >= 0) return true;
+    if (r === PROFILE_ROUTE || LOGIN_ROUTES.indexOf(r) >= 0) return false;
+    return (r === "/home" || r.indexOf("/home/") === 0) && (popProfile || popRefresh);
+  }
+
+  function tidy() {
+    if (after && popOpen() && popDone()) closeLogin();
+  }
+
+  // Приложение в окне закончило: окно входа, которое открыла эта страница, закрываем,
+  // возвращаем фокус сюда; кнопки согласия ARM_MS не отвечают — клик, начатый в окне,
+  // не должен попасть в «Разрешить» под ним.
+  function closeLogin() {
+    var w = pop;
+    pop = null;
+    popState = "";
+    after = false;
+    if (!w) return;
+    try { if (!w.closed) w.close(); } catch (e) { /* не закрылось — останется */ }
+    try { window.focus(); } catch (e) { /* браузер решает сам */ }
+    armed = false;
+    paint();
+    setTimeout(function () { armed = true; paint(); }, ARM_MS);
+  }
+
+  // Опрос нужен, пока ждём входа или пока окно входа ещё открыто после входа.
+  function watching() { return cur === "signin" ? !!popState : after && !!pop; }
+
+  // Лёгкий опрос (storage приходит не всегда: другое окно, сон вкладки; экран окна
+  // событий не шлёт): раз в секунду, не дольше POLL_MAX шагов.
+  function poll() {
+    if (polling) return;
+    polling = true;
+    setTimeout(function () {
+      polling = false;
+      if (!watching()) return;
+      watch();
+      see();
+      check();
+      if (watching() && ++polls < POLL_MAX) poll();
+    }, POLL_MS);
+  }
+
+  function check() {
+    watch();
+    recheck();
+    tidy();
   }
 
   // Вернуть человека к помощнику (Claude / ChatGPT).
@@ -342,7 +559,7 @@
   }
 
   function againGo() {
-    if (cur !== "again" || !view.known || !view.url) return;
+    if (!armed || cur !== "again" || !view.known || !view.url) return;
     var u = view.url;
     go("back", { kind: "back", denied: false });
     el("back_btn").href = u;
@@ -350,7 +567,7 @@
   }
 
   function notMe() {
-    if (cur !== "again") return;
+    if (!armed || cur !== "again") return;
     // Адрес с кодом забываем; отключить помощника — в приложении (Настройки → Подключённые помощники).
     go("notme", { kind: "notme" });
   }
@@ -451,7 +668,7 @@
   // «Разрешить» / «Отказать» тем же входом.
   function act(action) {
     // С экрана «нельзя подключить» — только отказ.
-    if (busy || !(cur === "ask" || (cur === "blocked" && action === "deny"))) return;
+    if (busy || !armed || !(cur === "ask" || (cur === "blocked" && action === "deny"))) return;
     var s = readSession();
     if (!s || s.anon) return signin(false);
     if (s.expired) return signin(true);
@@ -472,13 +689,19 @@
     });
   }
 
-  // Вход появился или сменился в другой вкладке → продолжаем сами.
+  // Вход появился или сменился в другом окне/вкладке → сразу продолжаем сами. Окно входа
+  // НЕ закрываем: приложение в нём после входа ещё отменяет удаление аккаунта и просит
+  // «Завершите профиль» — закроем, когда закончит (tidy), а не закончит — не тронем.
   function recheck() {
     if (cur !== "signin") return;
     var s = readSession();
     if (!s || s.anon || s.expired) return;
     if (s.token === usedToken) return;
+    after = popOpen();
+    popState = "";
+    polls = 0;
     load();
+    if (after) poll();
   }
 
   function start() {
@@ -496,11 +719,14 @@
     el("again_no").addEventListener("click", notMe);
     el("retry").addEventListener("click", function () { load(); });
     try { el("framed_btn").href = location.href || "/oauth/"; } catch (e) { /* остаётся /oauth/ */ }
+    el("signin_btn").addEventListener("click", openLogin);
     window.addEventListener("storage", function (e) {
       if (!e || e.key == null || e.key === SESSION_KEY) recheck();
     });
+    // Окно входа — отдельное окно: вкладка не прячется, поэтому слушаем и focus.
+    window.addEventListener("focus", check);
     document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState !== "hidden") recheck();
+      if (document.visibilityState !== "hidden") check();
     });
     load();
   }

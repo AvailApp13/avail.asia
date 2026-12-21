@@ -17,3 +17,11 @@ h2 { font-size: 16px; margin: 0 0 8px; }
 #again_dest { margin-bottom: 16px; }
 .btn[disabled] { opacity: .45; box-shadow: none; cursor: not-allowed; }
 #other_acc { margin-top: 14px; }
+/* Вход в отдельном окне: «ждём» с кружком; окно не дали / закрыто — жёлтая подсказка. */
+#signin_hint, #signin_wait { margin: 14px 0 0; }
+#signin_wait::before { content: ""; display: inline-block; vertical-align: -2px; margin-right: 8px; width: 13px; height: 13px;
+  box-sizing: border-box; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--ok);
+  animation: oauth-spin .9s linear infinite; }
+#signin_note { margin: 14px 0 0; font-weight: 500; }
+@keyframes oauth-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #signin_wait::before { animation: none; } }
